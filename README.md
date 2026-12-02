@@ -21,11 +21,11 @@ Say **"Hello Kael"** or hold **⌥ Space**, then talk.
 ## Opening KAEL the first time (macOS security warning)
 
 KAEL isn't signed with an Apple Developer ID yet, so the first time you open a downloaded copy, macOS shows
-**"Voice Assistant" Not Opened / can't be verified**. This is expected. To open it, you only need to do this once:
+**"KAEL" Not Opened / can't be verified**. This is expected. To open it, you only need to do this once:
 
-1. Double-click **Voice Assistant** in Applications, then click **Done** (not "Move to Trash").
+1. Double-click **KAEL** in Applications, then click **Done** (not "Move to Trash").
 2. Open **System Settings → Privacy & Security** and scroll to the **Security** section.
-3. Next to *"Voice Assistant" was blocked to protect your Mac*, click **Open Anyway**.
+3. Next to *"KAEL" was blocked to protect your Mac*, click **Open Anyway**.
 4. Enter your Mac password (or use Touch ID), then click **Open Anyway** again.
 
 After that, KAEL opens normally. Step-by-step pictures will be added to the release notes.
@@ -74,7 +74,7 @@ Defaults live in `config.yaml` (documented inline). Changes made in the Settings
 
 ```bash
 python3 -m venv .venv-build && .venv-build/bin/pip install briefcase==0.4.7
-./packaging/build_app.sh     # builds, ad-hoc signs and installs /Applications/Voice Assistant.app
+./packaging/build_app.sh     # builds, ad-hoc signs and installs /Applications/KAEL.app
 ```
 
 Re-run it after code changes. It's ad-hoc signed for personal use, so macOS may ask for permissions again
@@ -96,7 +96,7 @@ packaging/              Briefcase build script, icon
 ## Privacy
 
 Audio is never written to disk unless you turn on debug recordings. There's no telemetry. Memory, logs and
-settings stay in `~/Library/Application Support/VoiceAssistant/` and are excluded from this repository.
+settings stay in `~/Library/Application Support/KAEL/` and are excluded from this repository.
 
 ## Licences of third-party models
 

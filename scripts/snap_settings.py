@@ -16,7 +16,10 @@ from modules.settings_window import Api
 
 prefix, mode, pages = sys.argv[1], sys.argv[2], sys.argv[3].split(",")
 state = Api().get_state()
-html = open(os.environ.get("HTML", str(paths.resource("assets/settings.html"))), encoding="utf-8").read()
+if os.environ.get("IM_STATE"):           # show a permission state other than this process's own
+    state["permissions"]["input_monitoring"] = os.environ["IM_STATE"]
+from modules.settings_window import settings_html
+html = open(os.environ["HTML"], encoding="utf-8").read() if os.environ.get("HTML") else settings_html()
 stub = """<script>
 const STATE = %s; const ok = async () => ({ok: true});
 window.pywebview = { api: { get_state: async () => JSON.parse(JSON.stringify(STATE)), set_setting: ok, open_privacy: ok,

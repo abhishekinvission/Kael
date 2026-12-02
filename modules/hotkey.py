@@ -1,6 +1,6 @@
 """Global push-to-talk hotkey with pynput.
 
-macOS permission: the app that runs this (Terminal, or later Voice Assistant.app) needs
+macOS permission: the app that runs this (Terminal, or later KAEL.app) needs
 Input Monitoring (System Settings > Privacy & Security > Input Monitoring).
 pynput only *listens* (a listen-only event tap), which needs Input Monitoring, not Accessibility.
 pynput still logs "This process is not trusted!" when Accessibility is off; that warning is

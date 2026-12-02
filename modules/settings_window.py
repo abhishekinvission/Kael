@@ -174,10 +174,52 @@ class Api:
         return _mic_permission()
 
     def request_input_monitoring(self):
-        iokit = ctypes.cdll.LoadLibrary("/System/Library/Frameworks/IOKit.framework/IOKit")
-        iokit.IOHIDRequestAccess.argtypes = [ctypes.c_int]
-        iokit.IOHIDRequestAccess(1)
+        """macOS ties this permission to the app's exact build. After an update the switch in System
+        Settings can still look ON while it no longer applies, so clear KAEL's old entry and ask again."""
+        if _input_monitoring() != "granted":
+            try:
+                import AppKit
+                bundle_id = AppKit.NSBundle.mainBundle().bundleIdentifier()
+                if bundle_id and "." in bundle_id and "python" not in bundle_id.lower():
+                    subprocess.run(["tccutil", "reset", "ListenEvent", bundle_id], capture_output=True, timeout=10)
+            except Exception:
+                pass
+            iokit = ctypes.cdll.LoadLibrary("/System/Library/Frameworks/IOKit.framework/IOKit")
+            iokit.IOHIDRequestAccess.argtypes = [ctypes.c_int]
+            iokit.IOHIDRequestAccess(1)
         return _input_monitoring()
+
+    # ------------------------------------------------------------------ model download (no commands for the user)
+    def pull_model(self):
+        """Download the brain model through Ollama's own API, in the background, with progress."""
+        if getattr(self, "_pull", {}).get("state") == "running":
+            return self._pull
+        from modules.llm import resolve_model
+        model = resolve_model(load_config()["llm"])
+        self._pull = {"state": "running", "model": model, "done_gb": 0.0, "total_gb": None, "message": "Starting…"}
+
+        def go():
+            try:
+                req = urllib.request.Request("http://127.0.0.1:11434/api/pull",
+                                             data=json.dumps({"model": model, "stream": True}).encode(),
+                                             headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    for line in r:
+                        d = json.loads(line or b"{}")
+                        if d.get("error"):
+                            raise RuntimeError(d["error"])
+                        if d.get("total"):
+                            self._pull.update(total_gb=round(d["total"] / 1e9, 1),
+                                              done_gb=round(d.get("completed", 0) / 1e9, 1))
+                        self._pull["message"] = d.get("status", "")
+                self._pull.update(state="done", message="Downloaded")
+            except Exception as e:
+                self._pull.update(state="error", message=f"Download stopped: {e}. Click Download to resume.")
+        threading.Thread(target=go, daemon=True).start()
+        return self._pull
+
+    def pull_status(self):
+        return getattr(self, "_pull", {"state": "idle"})
 
     # ------------------------------------------------------------------ ollama
     def start_ollama(self):
@@ -251,6 +293,14 @@ class Api:
         return True
 
 
+def settings_html() -> str:
+    """The Settings page with KAEL's icon inlined (the page is loaded from a string, not a file)."""
+    import base64
+    html = paths.resource("assets/settings.html").read_text(encoding="utf-8")
+    mark = base64.b64encode(paths.resource("assets/kael-mark.png").read_bytes()).decode()
+    return html.replace("{{KAEL_MARK}}", f"data:image/png;base64,{mark}")
+
+
 def _window_background() -> str:
     """Match the page's own theme while it loads (no vibrancy: the page paints every surface itself,
     so light and dark can never mix)."""
@@ -261,7 +311,7 @@ def _window_background() -> str:
 def run_settings() -> int:
     import webview
     api = Api()
-    html = (paths.resource("assets/settings.html")).read_text(encoding="utf-8")
+    html = settings_html()
     win = webview.create_window("KAEL Settings", html=html, js_api=api, width=820, height=600,
                                 min_size=(720, 520), background_color=_window_background())
     win.events.closed += lambda: api.mic_stop()

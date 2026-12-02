@@ -44,8 +44,7 @@
   .sw input:focus-visible + span { box-shadow: 0 0 0 3px var(--ring); }
   [hidden] { display: none !important; }
   .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 16px; }
-  .brand-orb { width: 28px; height: 28px; border-radius: 50%; flex: none;
-    background: radial-gradient(circle at 35% 30%, #8fd3ff, #0a84ff 60%, #3b3fd6); }
+  .brand-orb { width: 34px; height: 34px; flex: none; }
   .brand b { font-size: 13px; } .brand span { display: block; color: var(--text-2); font-size: 11px; }
   nav button { all: unset; display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 7px;
     color: var(--text); font-size: 13px; }
@@ -125,8 +124,7 @@
   .chip.on { background: var(--accent); color: #fff; box-shadow: none; }
 
   .hero { display: flex; gap: 16px; align-items: center; padding: 18px; }
-  .hero .orb { width: 44px; height: 44px; border-radius: 50%; flex: none;
-    background: radial-gradient(circle at 35% 30%, #8fd3ff, #0a84ff 60%, #3b3fd6); }
+  .hero .orb { width: 56px; height: 56px; flex: none; }
   .hero b { font-size: 15px; } .hero p { margin: 3px 0 0; color: var(--text-2); }
   .progress { height: 6px; border-radius: 3px; background: var(--muted-bg); overflow: hidden; margin-top: 10px; }
   .progress i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .4s; }
@@ -146,7 +144,7 @@
 <body>
 <div class="app">
   <nav id="nav" aria-label="Settings sections">
-    <div class="brand"><div class="brand-orb"></div><div><b>KAEL</b><span>Your offline assistant</span></div></div>
+    <div class="brand"><img class="brand-orb" src="{{KAEL_MARK}}" alt=""><div><b>KAEL</b><span>Your offline assistant</span></div></div>
     <button data-p="setup" class="sel"><span class="ico c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12l4 4 10-10"/></svg></span>Get Started<span class="badge" id="setup-badge" hidden></span></button>
     <button data-p="listen"><span class="ico c-red"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>Listening</button>
     <button data-p="voices"><span class="ico c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></span>Languages &amp; Voices</button>
@@ -162,7 +160,7 @@
       <h1>Get Started</h1>
       <p class="lede">A few one-time steps so KAEL can hear you and answer.</p>
       <div class="card hero">
-        <div class="orb"></div>
+        <img class="orb" src="{{KAEL_MARK}}" alt="">
         <div style="flex:1">
           <b id="hero-title">Checking your Mac…</b>
           <p id="hero-sub">This only takes a moment.</p>
@@ -315,11 +313,16 @@ async function refresh() {
        <button class="btn primary" onclick="grantMic()">${P.microphone === 'denied' ? 'Open Settings' : 'Allow'}</button>`;
   $('#perm-im').innerHTML = P.input_monitoring === 'granted' ? pill('ok', 'Allowed')
     : `${pill('warn', 'Not yet')}<button class="btn primary" onclick="grantIM()">Allow</button>`;
+  $('#perm-im').parentElement.querySelector('small').textContent = P.input_monitoring === 'granted'
+    ? 'Lets the push-to-talk shortcut work in any app. Only that shortcut is watched.'
+    : 'Click Allow, then switch KAEL on in the list that opens. macOS asks again after each KAEL update.';
   // ollama + model
   $('#st-ollama').innerHTML = O.running ? pill('ok', 'Running') : `${pill('bad', 'Not running')}<button class="btn primary" onclick="startOllama(this)">Start</button>`;
   $('#st-model-name').textContent = prettyModel(O.model);
-  $('#st-model').innerHTML = !O.running ? pill('mute', '—') : O.downloaded ? pill('ok', O.loaded ? 'Loaded' : 'Ready') : pill('bad', 'Not downloaded');
-  $('#st-model-sub').textContent = O.downloaded ? `${O.size_gb} GB · loads when you ask, unloads after ${C.keep_alive} idle` : `Run: ollama pull ${O.model}`;
+  $('#st-model').innerHTML = !O.running ? pill('mute', '—') : O.downloaded ? pill('ok', O.loaded ? 'Loaded' : 'Ready')
+    : `${pill('warn', 'Not downloaded')}<button class="btn primary" onclick="downloadModel(this)">Download</button>`;
+  $('#st-model-sub').textContent = O.downloaded ? `${O.size_gb} GB · loads when you ask, unloads after ${C.keep_alive} idle`
+    : 'Needed for offline answers. Downloads once, then works without internet.';
   $('#st-stt').innerHTML = S.speech_model.ready ? pill('ok', 'Ready') : pill('warn', 'Downloads on first start');
   $('#st-stt-sub').textContent = `${S.speech_model.name}, on device.`;
   // hero
@@ -377,6 +380,19 @@ async function grantMic() {
   else { await api().request_microphone(); refresh(); }
 }
 async function grantIM() { await api().request_input_monitoring(); api().open_privacy('input_monitoring'); setTimeout(refresh, 1500); }
+async function downloadModel(b) {
+  b.disabled = true;
+  await api().pull_model();
+  const tick = setInterval(async () => {
+    const p = await api().pull_status();
+    $('#st-model-sub').textContent = p.total_gb ? `Downloading ${p.done_gb} of ${p.total_gb} GB…` : (p.message || 'Starting…');
+    if (p.state !== 'running') {
+      clearInterval(tick);
+      toast(p.state === 'done' ? 'Model downloaded.' : p.message);
+      refresh();
+    }
+  }, 700);
+}
 async function startOllama(b) { b.disabled = true; b.textContent = 'Starting…'; await api().start_ollama(); setTimeout(refresh, 1500); }
 async function saveKey(k) {
   const el = $('#key-' + k); const r = await api().save_key(k, el.value); el.value = '';

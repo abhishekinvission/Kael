@@ -1,17 +1,18 @@
 """One place for every file path, so the code works from Terminal and inside a packaged .app.
 
 - From Terminal (dev): user data lives in the project folder.
-- Packaged .app: user data lives in ~/Library/Application Support/VoiceAssistant/,
-  and read-only bundled resources (default config, sounds) come from the bundle.
+- Packaged .app: user data (your settings, memory, logs) lives in ~/Library/Application Support/KAEL/.
+  Defaults always come from the config.yaml inside the app, so an update's new defaults take effect;
+  only your own changes (settings.yaml) are kept between versions.
 """
 from __future__ import annotations
 
 import os
-import shutil
 import sys
 from pathlib import Path
 
-APP_NAME = "VoiceAssistant"
+APP_NAME = "KAEL"
+OLD_APP_NAMES = ("VoiceAssistant",)   # data folders of earlier builds, moved over once
 
 
 def is_packaged() -> bool:
@@ -36,10 +37,43 @@ def project_root() -> Path:
 def user_data_dir() -> Path:
     if is_packaged():
         d = Path.home() / "Library" / "Application Support" / APP_NAME
+        d.mkdir(parents=True, exist_ok=True)
+        _migrate_old_data(d)
     else:
         d = project_root()
     d.mkdir(parents=True, exist_ok=True)
     return d
+
+
+def _migrate_old_data(d: Path) -> None:
+    """Bring memory, settings and logs over from the "Voice Assistant" builds, once."""
+    done = d / ".migrated"
+    if done.exists():
+        return
+    support = d.parent
+    for old_name in OLD_APP_NAMES:
+        old = support / old_name
+        if not old.is_dir():
+            continue
+        for item in old.iterdir():
+            if item.name in (".assistant.lock", "config.yaml"):
+                continue   # the lock is per run; old config copies are stale by design
+            target = d / item.name
+            if target.exists() and item.name == "kael_memory.db" and _memory_is_empty(target):
+                target.unlink()
+            if not target.exists():
+                item.rename(target)
+    done.touch()
+
+
+def _memory_is_empty(db: Path) -> bool:
+    import sqlite3
+    try:
+        with sqlite3.connect(str(db)) as c:
+            return not (c.execute("SELECT count(*) FROM facts").fetchone()[0]
+                        or c.execute("SELECT count(*) FROM turns").fetchone()[0])
+    except Exception:
+        return False
 
 
 def _sub(name: str) -> Path:
@@ -49,13 +83,8 @@ def _sub(name: str) -> Path:
 
 
 def config_path() -> Path:
-    p = user_data_dir() / "config.yaml"
-    if not p.exists():
-        # First launch of the packaged app: copy the default config out of the bundle.
-        default = project_root() / "config.yaml"
-        if default.exists() and default != p:
-            shutil.copy(default, p)
-    return p
+    """The defaults shipped with this version. Never a copy: copies go stale when the app updates."""
+    return project_root() / "config.yaml"
 
 
 def logs_dir() -> Path:

@@ -1,4 +1,4 @@
-"""Voice Assistant entry point.
+"""KAEL entry point.
 
   .venv/bin/python main.py             menu-bar app (default)
   .venv/bin/python main.py --cli       Terminal only, prints everything

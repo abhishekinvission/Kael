@@ -34,7 +34,7 @@ def ram_gb() -> float:
 def resolve_model(l: dict) -> str:
     """'auto' picks the smart model on Macs with enough RAM, else the fast one."""
     choice = l.get("local_model", "auto")
-    models = l.get("models") or {}
+    models = {"fast": "qwen3:4b-q4_K_M", "smart": "qwen3:8b-q4_K_M"} | (l.get("models") or {})
     if choice == "auto":
         choice = "smart" if ram_gb() >= float(l.get("auto_smart_min_ram_gb", 17)) else "fast"
     return models.get(choice, choice)
@@ -65,7 +65,7 @@ class LocalLLM:
         except Exception as e:
             raise OllamaNotRunning("Ollama isn't running. Start it with: brew services start ollama") from e
         if self.model not in names:
-            raise OllamaNotRunning(f"The model {self.model} isn't downloaded. Run: ollama pull {self.model}")
+            raise OllamaNotRunning(f"The brain model isn't downloaded yet. Open KAEL Settings, AI Models, and click Download.")
 
     def warm(self) -> None:
         """Load the model into memory in the background (call when you start listening)."""

@@ -1,4 +1,4 @@
-# Voice Assistant configuration. Edit and restart the assistant.
+# KAEL configuration. Edit and restart the assistant.
 
 identity:
   name: "KAEL"              # what the assistant calls itself
