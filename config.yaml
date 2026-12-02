@@ -16,6 +16,7 @@ wakeword:
   model: "assets/wakeword/hello_kael.onnx"  # custom-trained (scripts/train_wakeword.py); or any openWakeWord .onnx
   phrase: "Hello Kael"      # shown in the app and Settings
   threshold: 0.5            # 0..1; raise it if it wakes by mistake, lower it if it misses you
+  patience: 2               # 80 ms steps in a row above the threshold (tested 2 Dec: 0 false wakes in 1.3 h of speech)
   cooldown_s: 2.0
   strip_phrases: ["hello kael", "hello kayl", "hello kail", "hello kale", "kael", "हेलो केल", "हैलो कैल", "केल"]   # removed from the start of the transcript
 

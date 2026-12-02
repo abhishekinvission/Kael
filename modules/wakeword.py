@@ -48,6 +48,8 @@ class WakeWord:
         w = cfg["wakeword"]
         self.threshold = float(w.get("threshold", 0.5))
         self.cooldown = float(w.get("cooldown_s", 2.0))
+        self.patience = int(w.get("patience", 2))   # score must stay high for this many 80 ms steps
+        self._run_len = 0
         self.on_wake = on_wake
         from openwakeword.model import Model
         model_path = ensure_models(w["model"])
@@ -101,7 +103,9 @@ class WakeWord:
                 chunk, buf = buf[:CHUNK], buf[CHUNK:]
                 score = float(self.model.predict(chunk)[self.name])
                 now = time.monotonic()
-                if score >= self.threshold and now - self._last_fire > self.cooldown:
+                self._run_len = self._run_len + 1 if score >= self.threshold else 0
+                if self._run_len >= self.patience and now - self._last_fire > self.cooldown:
                     self._last_fire = now
+                    self._run_len = 0
                     buf = buf[:0]
                     self.on_wake(score)
