@@ -1,7 +1,7 @@
 # Voice Assistant configuration. Edit and restart the assistant.
 
 identity:
-  name: "KAEL"              # what the assistant calls itself (the wake word is still "Hey Jarvis" until "Hey KAEL" is trained)
+  name: "KAEL"              # what the assistant calls itself
 
 memory:
   enabled: true             # remembers your name, preferences and past chats in kael_memory.db on this device only
@@ -13,10 +13,11 @@ hotkey:
 
 wakeword:
   enabled: true
-  model: "hey_jarvis_v0.1"  # a pretrained openWakeWord name, or the path to your own .onnx model
+  model: "assets/wakeword/hello_kael.onnx"  # custom-trained (scripts/train_wakeword.py); or any openWakeWord .onnx
+  phrase: "Hello Kael"      # shown in the app and Settings
   threshold: 0.5            # 0..1; raise it if it wakes by mistake, lower it if it misses you
   cooldown_s: 2.0
-  strip_phrases: ["hey jarvis", "jarvis", "जार्विस", "हे जार्विस"]   # removed from the start of the transcript
+  strip_phrases: ["hello kael", "hello kayl", "hello kail", "hello kale", "kael", "हेलो केल", "हैलो कैल", "केल"]   # removed from the start of the transcript
 
 audio:
   sample_rate: 16000

@@ -19,8 +19,8 @@ def ww():
     return WakeWord(load_config(), on_wake=lambda s: None)
 
 @pytest.mark.parametrize("voice,text,should_wake", [
-    ("Samantha", "Hey Jarvis", True),
-    ("Rishi", "Hey Jarvis, what time is it?", True),
+    ("Samantha", "Hello Kael", True),
+    ("Rishi", "Hello Kael, what time is it?", True),
     ("Samantha", "Hey, I was just thinking about dinner tonight.", False),
     ("Lekha", "नमस्ते, आज मौसम कैसा है?", False),
 ])

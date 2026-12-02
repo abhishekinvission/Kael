@@ -4,7 +4,7 @@
   .venv/bin/python main.py --cli       Terminal only, prints everything
   .venv/bin/python main.py --settings  open just the Settings window
 
-Say "Hey Jarvis" and then your question, or hold Option+Space while you speak.
+Say "Hello Kael" and then your question, or hold Option+Space while you speak.
 """
 from __future__ import annotations
 

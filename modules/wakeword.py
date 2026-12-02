@@ -1,4 +1,4 @@
-"""Wake word detection with openWakeWord (default: the pre-trained "hey_jarvis" model).
+"""Wake word detection with openWakeWord (default: KAEL's own "Hello Kael" model, trained with scripts/train_wakeword.py).
 
 To use your own wake word later, train an openWakeWord .onnx model and set `wakeword.model`
 in config.yaml to its file path. Models are kept in the app's models/openwakeword folder.
@@ -27,6 +27,8 @@ def ensure_models(model: str) -> Path:
     """Return the .onnx path for `model` (a pretrained name or a file path), downloading
     the pretrained files from the openWakeWord GitHub release once if needed."""
     p = Path(model).expanduser()
+    if p.suffix == ".onnx" and not p.is_absolute():
+        p = paths.project_root() / p          # e.g. assets/wakeword/hello_kael.onnx, also inside the .app
     if p.suffix == ".onnx" and p.exists():
         path = p
     else:

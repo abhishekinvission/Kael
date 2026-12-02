@@ -179,7 +179,8 @@ class MenuBarApp(rumps.App):
         self.answer_item = rumps.MenuItem("Answer: —")
         self.talk_item = rumps.MenuItem("Talk Now", callback=self.talk)
         ww = bool((self.cfg.get("wakeword") or {}).get("enabled"))
-        self.wake_item = rumps.MenuItem('Listen for "Hey Jarvis"', callback=self.toggle_wake)
+        phrase = (self.cfg.get("wakeword") or {}).get("phrase", "Hello Kael")
+        self.wake_item = rumps.MenuItem(f'Listen for "{phrase}"', callback=self.toggle_wake)
         self.wake_item.state = ww
         from modules.llm import resolve_model
         self.provider_item = rumps.MenuItem(f"Brain: {resolve_model(self.cfg['llm'])} (on this Mac)")
@@ -216,7 +217,7 @@ class MenuBarApp(rumps.App):
             self.assistant.recorder.stop("cancelled")
 
     def _on_wake(self):
-        # The mic stream usually dies during sleep: reconnect it so "Hey Jarvis" works right away.
+        # The mic stream usually dies during sleep: reconnect it so the wake word works right away.
         self._log("☀️  Mac woke up: reconnecting the microphone")
         if self.assistant.ready.is_set():
             threading.Thread(target=self.assistant.recover_audio, args=("Mac woke from sleep",), daemon=True).start()

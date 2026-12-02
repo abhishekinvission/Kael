@@ -194,7 +194,7 @@
       <p class="lede">How you start a question.</p>
       <h2>Wake word</h2>
       <div class="card">
-        <div class="row"><div class="tx"><b>Listen for “Hey Jarvis”</b><small>Say it, then ask. Uses about 9% of one CPU core while waiting.</small></div>
+        <div class="row"><div class="tx"><b id="wake-title">Listen for “Hello Kael”</b><small>Say it, then ask. Uses about 9% of one CPU core while waiting.</small></div>
           <div class="end"><label class="sw"><input type="checkbox" id="wake"><span></span></label></div></div>
         <div class="row"><div class="tx"><b>Sensitivity</b><small>Higher wakes more easily, but may wake by mistake.</small></div>
           <div class="end" style="flex-direction:column;align-items:flex-end;gap:0">
@@ -329,10 +329,11 @@ async function refresh() {
   $('#hero-bar').parentElement.hidden = done === checks.length;
   $('#hero-title').textContent = done === checks.length ? "You're all set" : `${checks.length - done} step${checks.length - done > 1 ? 's' : ''} left`;
   $('#hero-sub').textContent = done === checks.length
-    ? `Say “Hey Jarvis” or press ${prettyCombo(C.hotkey)} and ask anything.` : 'Finish the items marked below.';
+    ? `Say “${C.wake_phrase}” or press ${prettyCombo(C.hotkey)} and ask anything.` : 'Finish the items marked below.';
   const badge = $('#setup-badge'); badge.hidden = done === checks.length; badge.textContent = checks.length - done;
 
   // listening
+  $('#wake-title').textContent = `Listen for “${C.wake_phrase}”`;
   $('#wake').checked = C.wake_enabled; $('#conv').checked = C.conversation; $('#chime').checked = C.chime;
   $('#sens').value = Math.round((0.8 - C.wake_threshold) / 0.5 * 100);
   if (!recording) $('#hotkey').textContent = prettyCombo(C.hotkey);

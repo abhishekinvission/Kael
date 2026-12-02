@@ -187,7 +187,8 @@ class Assistant:
 
     def ready_hint(self) -> str:
         combo = pretty_combo(self.cfg["hotkey"]["combo"])
-        return f'Say "Hey Jarvis" or press {combo}' if self.wake else f"Press {combo} to talk"
+        phrase = (self.cfg.get("wakeword") or {}).get("phrase", "Hello Kael")
+        return f'Say "{phrase}" or press {combo}' if self.wake else f"Press {combo} to talk"
 
     def stop(self) -> None:
         self._stopping = True
@@ -229,7 +230,7 @@ class Assistant:
         if self.call_mode or not self.ready.is_set() or not self.busy.acquire(blocking=False):
             return
         self.log(f"👂 wake word heard (score {score:.2f})")
-        self._start(stop_on_silence=True, preroll=False)  # pre-roll would only hold "hey jarvis"
+        self._start(stop_on_silence=True, preroll=False)  # pre-roll would only hold the wake word
 
     def on_press(self):
         if not self.ready.is_set() or self.call_mode:
@@ -520,7 +521,7 @@ def is_end_phrase(text: str, phrases=None) -> bool:
     """True when the whole utterance is just a way of ending the conversation."""
     t = re.sub(r"[^\w\s\u0900-\u097F']|[\u0964\u0965]", " ", text.lower()).strip()
     t = re.sub(r"\s+", " ", t)
-    t = re.sub(r"^(okay|ok|hey kael|hey jarvis|kael|jarvis) ", "", t)
+    t = re.sub(r"^(okay|ok|hello kael|hey kael|kael) ", "", t)
     return t in set(p.lower() for p in (phrases or DEFAULT_END_PHRASES))
 
 

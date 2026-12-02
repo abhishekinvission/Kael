@@ -68,6 +68,7 @@ class Api:
             "languages": LANGS,
             "config": {
                 "wake_enabled": bool(cfg["wakeword"].get("enabled")),
+                "wake_phrase": cfg["wakeword"].get("phrase", "Hello Kael"),
                 "wake_threshold": float(cfg["wakeword"].get("threshold", 0.5)),
                 "conversation": bool((cfg.get("conversation") or {}).get("enabled", True)),
                 "hotkey": cfg["hotkey"]["combo"],

@@ -51,14 +51,14 @@ license = "LicenseRef-Personal-Use"
 
 [tool.briefcase.app.voice_assistant]
 formal_name = "Voice Assistant"
-description = "Local voice assistant: Hey Jarvis, push-to-talk, private by default."
+description = "KAEL: a private voice assistant. Say Hello Kael or use push-to-talk."
 sources = ["src/voice_assistant"]
 icon = "icons/voice-assistant"
 requirement_installer_args = ["--no-deps"]
 requires = [
 $REQS
 ]
-permission.microphone = "Voice Assistant listens for “Hey Jarvis” and your questions. Audio stays on this Mac and is never saved."
+permission.microphone = "KAEL listens for “Hello Kael” and your questions. Audio stays on this Mac and is never saved."
 
 [tool.briefcase.app.voice_assistant.macOS]
 universal_build = false

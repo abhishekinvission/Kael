@@ -16,6 +16,7 @@ packaging/wheels/
 voices/
 models/
 *.onnx
+!assets/wakeword/*.onnx
 *.gguf
 *.safetensors
 
@@ -32,3 +33,4 @@ settings.yaml
 .env.*
 *.pem
 *.key
+training/

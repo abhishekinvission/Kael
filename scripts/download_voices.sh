@@ -24,9 +24,10 @@ if [[ ! -s "$ROOT/voices/mms-tam/model.onnx" || ! -s "$ROOT/voices/mms-pan/model
   "$ROOT/.venv/bin/python" "$ROOT/scripts/export_mms_voices.py"
 fi
 
-# Wake word ("hey jarvis" until "hey kael" is trained)
+# openWakeWord's shared audio-feature models ("Hello Kael" itself ships in assets/wakeword/)
 "$ROOT/.venv/bin/python" - <<EOF
-import openwakeword.utils as u
-u.download_models(["hey_jarvis_v0.1"], "$ROOT/models/openwakeword")
+import openwakeword, openwakeword.utils as u
+for m in openwakeword.FEATURE_MODELS.values():
+    u.download_file(m["download_url"].replace(".tflite", ".onnx"), "$ROOT/models/openwakeword")
 EOF
 echo "Done."

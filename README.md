@@ -4,7 +4,7 @@ A private, voice-first personal assistant for macOS. KAEL runs **offline on your
 answers, voice and memory all stay on the device. The internet is used only for tasks that need it (news,
 research), and only after you allow it.
 
-Say **"Hey Jarvis"** (until the custom "Hey KAEL" wake word is trained) or hold **⌥ Space**, then talk.
+Say **"Hello Kael"** or hold **⌥ Space**, then talk.
 
 ## What it does
 
@@ -17,6 +17,18 @@ Say **"Hey Jarvis"** (until the custom "Hey KAEL" wake word is trained) or hold 
 - **Hands big jobs to Claude** in the background through your signed-in Claude Code CLI (`claude -p`, your subscription, no API key):
   research with sources, writing, and more.
 - **Stays quiet during calls**: if another app (Teams, Zoom…) is using the microphone, KAEL closes its mic and doesn't speak.
+
+## Opening KAEL the first time (macOS security warning)
+
+KAEL isn't signed with an Apple Developer ID yet, so the first time you open a downloaded copy, macOS shows
+**"Voice Assistant" Not Opened / can't be verified**. This is expected. To open it, you only need to do this once:
+
+1. Double-click **Voice Assistant** in Applications, then click **Done** (not "Move to Trash").
+2. Open **System Settings → Privacy & Security** and scroll to the **Security** section.
+3. Next to *"Voice Assistant" was blocked to protect your Mac*, click **Open Anyway**.
+4. Enter your Mac password (or use Touch ID), then click **Open Anyway** again.
+
+After that, KAEL opens normally. Step-by-step pictures will be added to the release notes.
 
 ## Requirements
 
@@ -56,7 +68,7 @@ other apps, allow **Accessibility**. All three are under System Settings → Pri
 
 Defaults live in `config.yaml` (documented inline). Changes made in the Settings window are saved to
 `settings.yaml` (not in git) and layered on top. Useful keys: `hotkey.combo`, `wakeword.model` (path to your own
-`.onnx`), `llm.local_model` (`auto`, `fast`, `smart`), `stt.languages`, `tts.voices`, `actions.permissions`.
+`.onnx`; KAEL's own is trained with `scripts/train_wakeword.py`), `llm.local_model` (`auto`, `fast`, `smart`), `stt.languages`, `tts.voices`, `actions.permissions`.
 
 ## Packaging
 
