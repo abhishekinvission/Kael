@@ -1,0 +1,34 @@
+# Environments
+.venv/
+.venv-build/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Built app and build folders (rebuild with ./packaging/build_app.sh)
+build_app/
+build/
+dist/
+*.app/
+packaging/wheels/
+
+# Models and voices: large downloads (fetch with scripts/download_voices.sh)
+voices/
+models/
+*.onnx
+*.gguf
+*.safetensors
+
+# Personal data: memory, logs, recordings, your own settings
+*.db
+*.db-journal
+logs/
+debug_audio/
+settings.yaml
+.assistant.lock
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key

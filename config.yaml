@@ -1,0 +1,79 @@
+# Voice Assistant configuration. Edit and restart the assistant.
+
+identity:
+  name: "KAEL"              # what the assistant calls itself (the wake word is still "Hey Jarvis" until "Hey KAEL" is trained)
+
+memory:
+  enabled: true             # remembers your name, preferences and past chats in kael_memory.db on this device only
+
+debug: false              # true = save each recording to debug_audio/ (off by default for privacy)
+
+hotkey:
+  combo: "<alt>+<space>"  # pynput format, e.g. "<cmd>+<shift>+j", "<ctrl>+<alt>+v"
+
+wakeword:
+  enabled: true
+  model: "hey_jarvis_v0.1"  # a pretrained openWakeWord name, or the path to your own .onnx model
+  threshold: 0.5            # 0..1; raise it if it wakes by mistake, lower it if it misses you
+  cooldown_s: 2.0
+  strip_phrases: ["hey jarvis", "jarvis", "जार्विस", "हे जार्विस"]   # removed from the start of the transcript
+
+audio:
+  sample_rate: 16000
+  frame_ms: 30            # webrtcvad accepts 10, 20 or 30 ms frames
+  vad_aggressiveness: 2   # 0 (lenient) .. 3 (strict)
+  end_silence_ms: 800     # stop after this much silence once speech has started
+  no_speech_timeout_s: 5  # give up if nothing is said
+  max_record_s: 15
+  highpass_hz: 120        # removes mains hum (your mic picks up a strong 50 Hz hum)
+  energy_ratio: 3.0       # speech must be this many times louder than room noise
+  preroll_ms: 300         # keep this much audio from just before the press
+  tap_threshold_s: 0.35   # hotkey released faster than this = tap: keep listening until you stop talking
+  chime: "/System/Library/Sounds/Tink.aiff"   # played on activation; "" to disable
+
+stt:
+  model: "mlx-community/whisper-large-v3-turbo"   # fallbacks: mlx-community/whisper-small-mlx, mlx-community/whisper-medium-mlx
+  language: null          # null = auto-detect (do not force English)
+  languages: [en, hi, pa, ta, te]   # auto-detect picks only from these (Whisper codes); add more if you need them
+  wired_limit_gb: 2.0     # keep the speech model in RAM so it is never swapped out (avoids long stalls)
+  cache_limit_mb: 256     # scratch memory MLX may keep between questions
+
+llm:
+  local_model: "auto"       # "auto" (by RAM), "fast" or "smart", or any Ollama model name
+  models:
+    fast: "qwen3:4b-q4_K_M"   # 2.9 GB loaded; first phrase ~0.4 s English, ~0.9 s Hindi (measured 2 Dec)
+    smart: "qwen3:8b-q4_K_M"  # 4.6 GB loaded; ~0.5 s English, ~1.6 s Hindi; better advice
+  auto_smart_min_ram_gb: 17   # "auto" uses smart on Macs with at least this much RAM
+  host: "http://127.0.0.1:11434"
+  keep_alive: "10m"       # Ollama unloads the model after 10 min idle (frees ~5.3 GB)
+  num_ctx: 2048           # small context = less memory and faster replies
+  max_tokens: 160         # replies are spoken, so keep them short
+  temperature: 0.6
+  history_turns: 3        # remembers the last 3 questions and answers
+  reply_language:         # reply in another language when no voice can speak yours
+    {}                    # (empty: every language now has its own male voice)
+
+conversation:
+  enabled: true             # after an answer, keep listening for a follow-up (no wake word needed)
+  follow_up_timeout_s: 8    # end the conversation after this much silence
+  echo_gap_s: 0.35          # wait after speaking so the mic doesn't hear the assistant's own voice
+  # end_phrases: [...]      # optional: your own list of ways to end (default covers English and Hindi)
+
+router:
+  default_cloud_provider: claude   # used for non-English questions once cloud keys are set up (Phase 4)
+  non_english_to_cloud: false   # KAEL is fully offline for now
+
+actions:
+  enabled: false          # Phase 6. Until true, the assistant only answers questions.
+
+tts:
+  # Voice per language. Piper is used first, macOS `say` if Piper has none.
+  # Piper voice files live in voices/. `say` voices must be installed in System Settings > Accessibility > Spoken Content.
+  # Male voices only (median pitch measured 2 Dec: male range is about 85-155 Hz).
+  voices:
+    en: {piper: "en_US-john-medium", say: "Rishi"}     # 96 Hz; fallback macOS Rishi 112 Hz
+    hi: {piper: "hi_IN-pratham-medium"}                # 100 Hz (Rohan, 137 Hz, is the other male option)
+    te: {piper: "te_IN-venkatesh-medium"}              # 151 Hz
+    ta: {mms: "mms-tam"}                               # Meta MMS Tamil (ONNX), approved by ear as male, 2 Dec
+    pa: {mms: "mms-pan"}                               # Meta MMS Punjabi (ONNX), 142 Hz
+  fallback_voice: {say: "Rishi"}                      # used if a voice file is missing; never the system default

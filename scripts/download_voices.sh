@@ -1,0 +1,32 @@
+#!/bin/zsh
+# Downloads KAEL's voices and wake-word models into voices/ and models/ (not stored in git).
+# Male voices only. Re-run safely: finished files are skipped, broken downloads resume.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+mkdir -p "$ROOT/voices" "$ROOT/models"
+export SSL_CERT_FILE="$("$ROOT/.venv/bin/python" -c 'import certifi; print(certifi.where())')"
+
+HF="https://huggingface.co/rhasspy/piper-voices/resolve/main"
+for spec in en/en_US/john/medium/en_US-john-medium en/en_US/joe/medium/en_US-joe-medium \
+            hi/hi_IN/pratham/medium/hi_IN-pratham-medium hi/hi_IN/rohan/medium/hi_IN-rohan-medium \
+            te/te_IN/venkatesh/medium/te_IN-venkatesh-medium; do
+  name="${spec:t}"
+  for ext in onnx onnx.json; do
+    [[ -s "$ROOT/voices/$name.$ext" ]] && continue
+    echo "› $name.$ext"
+    curl -sSL --retry 8 --retry-all-errors -C - -o "$ROOT/voices/$name.$ext" "$HF/$spec.$ext"
+  done
+done
+
+# Tamil and Punjabi: Meta MMS voices (CC-BY-NC 4.0, personal use), converted to ONNX.
+if [[ ! -s "$ROOT/voices/mms-tam/model.onnx" || ! -s "$ROOT/voices/mms-pan/model.onnx" ]]; then
+  echo "› Tamil and Punjabi voices (needs: .venv/bin/pip install transformers onnx)"
+  "$ROOT/.venv/bin/python" "$ROOT/scripts/export_mms_voices.py"
+fi
+
+# Wake word ("hey jarvis" until "hey kael" is trained)
+"$ROOT/.venv/bin/python" - <<EOF
+import openwakeword.utils as u
+u.download_models(["hey_jarvis_v0.1"], "$ROOT/models/openwakeword")
+EOF
+echo "Done."

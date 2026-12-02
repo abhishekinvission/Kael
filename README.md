@@ -1,0 +1,93 @@
+# KAEL
+
+A private, voice-first personal assistant for macOS. KAEL runs **offline on your Mac**: speech recognition,
+answers, voice and memory all stay on the device. The internet is used only for tasks that need it (news,
+research), and only after you allow it.
+
+Say **"Hey Jarvis"** (until the custom "Hey KAEL" wake word is trained) or hold **⌥ Space**, then talk.
+
+## What it does
+
+- **Listens** for a wake word or a push-to-talk hotkey, and keeps listening for follow-ups until you say "stop" or "bas".
+- **Understands** English, Hindi, Hinglish, Tamil, Telugu and Punjabi (Whisper large-v3-turbo on Apple Silicon).
+- **Answers** with a local model (Qwen3 8B or 4B via Ollama), like a friend: casual, with advice when you ask.
+- **Remembers** your name, preferences and past chats in a local SQLite database you can view and erase by voice.
+- **Speaks** with male voices only: Piper (English, Hindi, Telugu) and Meta MMS (Tamil, Punjabi).
+- **Controls your Mac** only from an allowlist, with per-action permissions (Allow / Ask every time / Never) and an action log.
+- **Hands big jobs to Claude** in the background through your signed-in Claude Code CLI (`claude -p`, your subscription, no API key):
+  research with sources, writing, and more.
+- **Stays quiet during calls**: if another app (Teams, Zoom…) is using the microphone, KAEL closes its mic and doesn't speak.
+
+## Requirements
+
+- Apple Silicon Mac, macOS 14 or later, 16 GB RAM or more (18 GB+ uses the larger model automatically)
+- [Homebrew](https://brew.sh), Python 3.11+ (developed on 3.14)
+- Optional: [Claude Code](https://claude.com/claude-code), signed in, for background tasks and internet research
+
+## Setup
+
+```bash
+brew install portaudio ffmpeg ollama
+brew services start ollama
+ollama pull qwen3:8b-q4_K_M      # "Smarter" brain (4.6 GB in memory)
+ollama pull qwen3:4b-q4_K_M      # "Faster" brain for 16 GB Macs (2.9 GB)
+
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install transformers onnx      # only needed once, to convert the Tamil and Punjabi voices
+./scripts/download_voices.sh                 # voices and wake-word models (not stored in git)
+```
+
+The speech model (`mlx-community/whisper-large-v3-turbo`, about 1.6 GB) downloads on first start.
+
+## Run
+
+```bash
+.venv/bin/python main.py            # menu-bar app
+.venv/bin/python main.py --cli      # Terminal only, prints everything
+.venv/bin/python main.py --settings # just the Settings window
+.venv/bin/python -m pytest tests/   # tests
+```
+
+macOS asks for **Microphone** on first use. For the ⌥ Space hotkey, allow **Input Monitoring**. To type into
+other apps, allow **Accessibility**. All three are under System Settings → Privacy & Security.
+
+## Configure
+
+Defaults live in `config.yaml` (documented inline). Changes made in the Settings window are saved to
+`settings.yaml` (not in git) and layered on top. Useful keys: `hotkey.combo`, `wakeword.model` (path to your own
+`.onnx`), `llm.local_model` (`auto`, `fast`, `smart`), `stt.languages`, `tts.voices`, `actions.permissions`.
+
+## Packaging
+
+```bash
+python3 -m venv .venv-build && .venv-build/bin/pip install briefcase==0.4.7
+./packaging/build_app.sh     # builds, ad-hoc signs and installs /Applications/Voice Assistant.app
+```
+
+Re-run it after code changes. It's ad-hoc signed for personal use, so macOS may ask for permissions again
+after a rebuild. Sharing it would need an Apple Developer ID certificate and notarization.
+
+## Project layout
+
+```
+main.py                 entry point (menu bar, --cli, --settings)
+config.yaml             documented defaults
+modules/                engine, audio, wake word, hotkey, speech-to-text, router, local model, memory,
+                        actions (permissions), Claude bridge, voices, menu-bar UI, Settings window
+assets/settings.html    Settings window UI
+scripts/                setup, benchmarks and demo scripts
+tests/                  pytest suite
+packaging/              Briefcase build script, icon
+```
+
+## Privacy
+
+Audio is never written to disk unless you turn on debug recordings. There's no telemetry. Memory, logs and
+settings stay in `~/Library/Application Support/VoiceAssistant/` and are excluded from this repository.
+
+## Licences of third-party models
+
+Piper voices: see each voice's model card. Meta MMS Tamil and Punjabi voices: CC-BY-NC 4.0 (non-commercial).
+openWakeWord pre-trained models, Whisper and Qwen3: see their own licences. This repository doesn't include
+any model weights.
