@@ -249,7 +249,8 @@ class MenuBarApp(rumps.App):
         a = self.assistant
         if self.pill is None:
             AppKit.NSApp.setActivationPolicy_(AppKit.NSApplicationActivationPolicyAccessory)
-            self.pill = Pill()
+            from modules.orb import OrbOverlay
+            self.pill = OrbOverlay()
         state = a.state
         if state != self._icon_state:
             btn = self._nsapp.nsstatusitem.button()
@@ -270,7 +271,8 @@ class MenuBarApp(rumps.App):
             text = a.message
         else:
             text = a.last_answer or a.message
-        self.pill.update(state, STATE_TITLES.get(state, ""), _shorten(text, 70), a.level)
+        level = a.tts.current_level() if (state == "speaking" and a.tts) else a.level
+        self.pill.update(state, STATE_TITLES.get(state, ""), _shorten(text, 90), level)
 
     def slow_tick(self, _):
         a = self.assistant

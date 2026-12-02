@@ -10,6 +10,7 @@ import queue
 import re
 import subprocess
 import threading
+import time
 from typing import Iterable
 
 import numpy as np
@@ -175,13 +176,27 @@ class TTS:
         # Never fall back to the system default voice (it may be female): use the configured male voice.
         return ("say", text, self.fallback_voice.get("say", "Rishi"))
 
+    def current_level(self) -> float:
+        """Loudness (0..1) of what KAEL is saying right now, for the orb."""
+        env = getattr(self, "_env", None)
+        if not env or not self.speaking.is_set():
+            return 0.0
+        t0, hop, values = env
+        i = int((time.monotonic() - t0) / hop)
+        return float(values[i]) if 0 <= i < len(values) else 0.0
+
     def _play(self, item) -> None:
         if item[0] == "pcm":
             _, audio, sr = item
+            hop = int(sr * 0.03)
+            frames = audio[: len(audio) // hop * hop].astype(np.float32).reshape(-1, hop) / 32768.0
+            env = np.sqrt((frames ** 2).mean(axis=1))
+            self._env = (time.monotonic(), 0.03, np.clip(env / (env.max() + 1e-6), 0, 1))
             sd.play(audio, sr)
             sd.wait()
         else:
             _, text, voice = item
             cmd = ["say"] + (["-v", voice] if voice else []) + [text]
+            self._env = (time.monotonic(), 0.12, 0.35 + 0.35 * np.abs(np.sin(np.arange(400) * 0.9)))
             self._say_proc = subprocess.Popen(cmd)
             self._say_proc.wait()

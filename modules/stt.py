@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 import threading
 import time
 from dataclasses import dataclass
@@ -25,6 +26,19 @@ def _local_model_path(repo_or_path: str) -> str:
     except Exception:
         print(f"Downloading speech model {repo_or_path} (one time)…", flush=True)
         return snapshot_download(repo_or_path)
+
+
+# Whisper doesn't know the name and writes "Hello Kyle". A short hint fixes most cases; fix_name catches the rest.
+_NAME_HINT = {"en": "Hello Kael.", "hi": "हेलो केल।"}
+_NAME_RX = re.compile(r"(^|\b(?:hello|hey|hi|ok|okay|thanks|thank you)[,!. ]+)(kyle|kale|kail|kayl|cael|kaël|kel|kayle|cale)\b",
+                      re.IGNORECASE)
+_NAME_RX_HI = re.compile(r"(^|(?:हेलो|हैलो|हलो|हाय|हे)[,।! ]+)(काइल|कायल|केल|कैल|काइले)(?=[\s,।!?]|$)")
+
+
+def fix_name(text: str) -> str:
+    """'Hello Kyle, how are you' -> 'Hello Kael, how are you' (only where the name is being called)."""
+    text = _NAME_RX.sub(lambda m: m.group(1) + "Kael", text.strip())
+    return _NAME_RX_HI.sub(lambda m: m.group(1) + "केल", text)
 
 
 _HALLUCINATIONS = (
@@ -108,6 +122,7 @@ class STT:
             task="transcribe",                  # never "translate"
             temperature=0.0,                    # no retry loop: retries made one test take 25 s
             condition_on_previous_text=False,   # avoids repeated-phrase hallucinations
+            initial_prompt=_NAME_HINT.get(language, _NAME_HINT["en"]),   # teaches the spelling "Kael"
             verbose=None,
         )
         segs = r.get("segments") or []
@@ -116,5 +131,6 @@ class STT:
         low_conf = not segs or all(sg.get("avg_logprob", 0) < -1.0 for sg in segs)
         if low_conf or _is_hallucination(r["text"]):
             r["text"] = ""
+        r["text"] = fix_name(r["text"])
         return Transcript(text=r["text"].strip(), language=r.get("language") or language or "unknown",
                           seconds=time.perf_counter() - t)
