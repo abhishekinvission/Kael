@@ -42,19 +42,27 @@ After that, KAEL opens normally. Step-by-step pictures will be added to the rele
 
 ## Setup
 
+Everything below is free. No model files are stored in this repository: the commands download them.
+
 ```bash
-brew install portaudio ffmpeg ollama
+git clone https://github.com/abhishekinvission/Kael.git && cd Kael
+
+brew install portaudio ffmpeg ollama uv
 brew services start ollama
 ollama pull qwen3:8b-q4_K_M      # "Smarter" brain (4.6 GB in memory)
 ollama pull qwen3:4b-q4_K_M      # "Faster" brain for 16 GB Macs (2.9 GB)
+ollama pull qwen3-embedding:0.6b # memory search by meaning (optional; falls back to word search)
 
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/pip install transformers onnx      # only needed once, to convert the Tamil and Punjabi voices
-./scripts/download_voices.sh                 # voices and wake-word models (not stored in git)
+./scripts/download_voices.sh                 # voices, end-of-speech and wake-word models
+./scripts/setup_dhvaani.sh                   # optional: Hindi/Hinglish voice (needs a free Hugging Face
+                                             # login that has accepted the DhVaani-0.5 terms)
 ```
 
 The speech model (`mlx-community/whisper-large-v3-turbo`, about 1.6 GB) downloads on first start.
+Downloaded files go to `voices/`, `models/` and `~/Library/Application Support/KAEL/`; all are ignored by git.
 
 ## Run
 
@@ -96,6 +104,11 @@ scripts/                setup, benchmarks and demo scripts
 tests/                  pytest suite
 packaging/              Briefcase build script, icon
 ```
+
+## Contributing
+
+New here? Read [CONTRIBUTING.md](CONTRIBUTING.md): setup, how to run the tests, the house rules (offline first,
+free only, male voices only, no personal data or model files in git) and how to send a pull request.
 
 ## Privacy
 

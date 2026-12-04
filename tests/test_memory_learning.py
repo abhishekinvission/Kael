@@ -28,15 +28,15 @@ def test_habits_and_declines(tmp_path):
 
 def test_learned_facts_listed_and_deleted(tmp_path):
     m = Memory(tmp_path / "m.db")
-    m.set_fact("Abhishek", key="name")
+    m.set_fact("Ravi", key="name")
     m._add_learned("The user prefers short answers")
     facts = m.all_facts()
-    assert {f["text"] for f in facts} == {"Your name is Abhishek", "You prefer short answers."}
+    assert {f["text"] for f in facts} == {"Your name is Ravi", "You prefer short answers."}
     learned = [f for f in facts if f["learned"]][0]
     m.delete_fact(learned["id"])
-    assert [f["text"] for f in m.all_facts()] == ["Your name is Abhishek"]
+    assert [f["text"] for f in m.all_facts()] == ["Your name is Ravi"]
     reply = m.handle_command("what do you remember about me", "en").reply
-    assert reply == "Here's what I remember: your name is Abhishek."
+    assert reply == "Here's what I remember: your name is Ravi."
 
 
 def test_old_database_is_upgraded(tmp_path):

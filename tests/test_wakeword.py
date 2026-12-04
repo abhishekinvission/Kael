@@ -16,7 +16,10 @@ def synth(voice, text):
 
 @pytest.fixture(scope="module")
 def ww():
-    return WakeWord(load_config(), on_wake=lambda s: None)
+    try:
+        return WakeWord(load_config(), on_wake=lambda s: None)
+    except FileNotFoundError as e:   # fresh clone: models not downloaded yet
+        pytest.skip(str(e))
 
 @pytest.mark.parametrize("voice,text,should_wake", [
     ("Samantha", "Hello Kael", True),

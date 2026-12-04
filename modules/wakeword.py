@@ -36,7 +36,8 @@ def ensure_models(model: str) -> Path:
     needed = [path, _model_dir() / "melspectrogram.onnx", _model_dir() / "embedding_model.onnx"]
     if not all(f.exists() for f in needed):
         if p.suffix == ".onnx":
-            raise FileNotFoundError(f"Wake word model not found: {p}")
+            missing = ", ".join(str(f) for f in needed if not f.exists())
+            raise FileNotFoundError(f"Wake word files missing: {missing}. Run scripts/download_voices.sh")
         import openwakeword.utils
         print(f"Downloading wake word model {model} (one time)…", flush=True)
         openwakeword.utils.download_models([model], str(_model_dir()))

@@ -34,3 +34,12 @@ settings.yaml
 *.pem
 *.key
 training/
+
+# Website (web/): installed packages and build output
+node_modules/
+web/dist/
+
+# macOS and editors
+.DS_Store
+.vscode/
+.idea/
