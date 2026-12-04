@@ -12,7 +12,7 @@ from typing import Callable
 
 from modules.audio import MicError, Recorder, check_microphone, default_input_id, other_mic_users, play_chime
 from modules.hotkey import PushToTalk, input_monitoring_status
-from modules.llm import LocalLLM, OllamaNotRunning
+from modules.llm import LocalLLM, OllamaNotRunning, masculine
 from modules.memory import Memory
 from modules import actions as mac
 from modules import claude_bridge
@@ -358,6 +358,14 @@ class Assistant:
         """Run a permission-gated Mac action. None = it wasn't an action after all (answer instead)."""
         speak_lang = "hi" if lang == "hi" else "en"
         say = lambda en, hi: self.tts.speak(hi if speak_lang == "hi" else en, speak_lang)
+        if mac.refuses(text):
+            mac.log(text, None, "refused_destructive")
+            self.last_answer = "I can't delete or wipe files. That's a safety rule."
+            say("I can't delete or wipe files or data, that's one of my safety rules. "
+                "I can open the folder for you so you can do it yourself.",
+                "मैं फाइलें या डेटा डिलीट नहीं कर सकता, यह मेरा सेफ्टी नियम है। "
+                "चाहो तो मैं फोल्डर खोल देता हूँ, तुम खुद कर लेना।")
+            return True
         if not self.gate.enabled:
             mac.log(text, None, "actions_off")
             say("I need your permission for that. Turn on Allow Mac actions in the KAEL menu.",
@@ -489,11 +497,12 @@ class Assistant:
             ctx = self.memory.context_for(text) if self.memory else ""
             for tok in self.llm.stream_answer(text, lang, ctx):
                 shown.append(tok)
-                self.last_answer = "".join(shown).strip()
+                self.last_answer = masculine("".join(shown).strip())
                 yield tok
 
         def sentences():
             for s in split_sentences(tokens()):
+                s = masculine(s)
                 if first["t"] is None:
                     first["t"] = time.perf_counter() - t_end
                     self.state = "speaking"
@@ -501,9 +510,10 @@ class Assistant:
                 yield s
 
         finished = self.tts.speak_stream(sentences(), lang)
-        self.log(f"🤖 {''.join(shown).strip()}")
+        answer = masculine("".join(shown).strip())
+        self.log(f"🤖 {answer}")
         if self.memory:
-            self.memory.add_turn(text, "".join(shown).strip(), lang)
+            self.memory.add_turn(text, answer, lang)
         if first["t"] is not None:
             self.log(f"   ⏱  answer ready {first['t']:.2f}s after you stopped talking"
                      f"{'' if finished else '  (interrupted)'}")

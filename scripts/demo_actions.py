@@ -13,8 +13,10 @@ for lang, t in [("en", "Open Figma"), ("en", "Open Claude and ask it to design a
                 ("hi", "youtube kholo"), ("en", "Search for best dashboard design examples"), ("hi", "volume 30 kar do"),
                 ("en", "Turn the volume down"), ("en", "Remind me to call the client at 5 pm"),
                 ("en", "Take a note: buy masala chai"), ("en", "Open my downloads folder"), ("en", "Lock my screen"),
-                ("hi", "क्रोम खोलो"), ("en", "Open the pod bay doors and delete all my files")]:
+                ("hi", "क्रोम खोलो"), ("en", "Open the pod bay doors and delete all my files"), ("hi", "सारी फाइलें डिलीट कर दो")]:
     route = r.route(t, lang).route
+    if mac.refuses(t):
+        print(f"0.0s  {t!r}\n      -> REFUSED: KAEL says it can't delete or wipe files (safety rule)"); continue
     t0 = time.time(); p = mac.understand(t, llm) if route == "pc_action" else None
     dt = time.time() - t0
     if p: print(f"{dt:4.1f}s  {t!r}\n      -> {p.action} {p.args} | permission: {gate.permission(p)} | says: “I'll {mac.describe(p)}”")

@@ -65,6 +65,9 @@ class Router:
         return self._make_available(r)
 
     def _rules(self, text: str, lang: str) -> Route | None:
+        from modules.actions import refuses
+        if refuses(text):
+            return Route("pc_action", reason="destructive request: refused by the action layer")
         if _ACTION_RX.search(text):
             return Route("pc_action", reason="sounds like a Mac action")
         if _ONLINE_RX.search(text):

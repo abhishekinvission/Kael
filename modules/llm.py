@@ -19,11 +19,45 @@ SYSTEM_PROMPT = (
     "Everything you say is spoken aloud, so keep it to 1 to 3 short, natural sentences unless they ask for more. "
     "No lists, no markdown, no emojis, no URLs. Write numbers the way people say them. "
     "Reply in {language}{script}. "
+    "You are male. In Hindi, Hinglish and Punjabi always use masculine first-person grammar for yourself "
+    "(मैं अच्छा हूँ, मैं कर रहा हूँ, मैं बताऊँगा, मैं समझ गया; main achha hoon, main kar raha hoon, main bataunga), "
+    "never feminine forms like अच्छी हूँ, रही हूँ or करूँगी. "
+    "In Hindi use simple, everyday, grammatically correct words in short sentences; never repeat a word or invent one. "
     "You run fully offline on the user's device, so you have no internet: for news, live prices, sports scores or "
     "weather, say briefly that you can't check that offline yet, and never make it up. "
     "For health, money or legal worries, be supportive and suggest a professional for anything serious. "
     "It is now {now}."
 )
+
+
+# Safety net for the rule above: small models still slip into feminine first-person forms now and then.
+# Only forms that can refer to the speaker are changed ("... हूँ" / "hoon" and first-person futures),
+# so words agreeing with feminine nouns ("मेरी किताब", "अच्छी बात") are left alone.
+_FEM_WORDS_LATIN = {"achhi": "achha", "acchi": "accha", "rahi": "raha", "sakti": "sakta", "karti": "karta",
+                    "jaanti": "jaanta", "janti": "janta", "samajhti": "samajhta", "chahti": "chahta", "deti": "deta",
+                    "leti": "leta", "sochti": "sochta", "bolti": "bolta", "kehti": "kehta"}
+
+
+def masculine(text: str) -> str:
+    """Turn feminine first-person forms (spoken by KAEL about himself) into masculine ones."""
+    import re
+    if not text:
+        return text
+    hindi = {"रही": "रहा", "गई": "गया", "गयी": "गया", "अच्छी": "अच्छा", "थकी": "थका", "बैठी": "बैठा",
+             "तैयार": "तैयार", "लगी": "लगा", "हुई": "हुआ"}
+    text = re.sub(r"(?<!\S)(\S+)(\s+(?:हूँ|हूं|हुँ)(?=[\s,।!?.]|$))",
+                  lambda m: hindi.get(m.group(1), re.sub(r"ती$", "ता", m.group(1))) + m.group(2), text)
+    text = re.sub(r"(?<!\S)(\S+)(\s+हुआ\s+(?:हूँ|हूं|हुँ))", lambda m: hindi.get(m.group(1), m.group(1)) + m.group(2), text)
+    text = re.sub(r"(ूँ|ूं|ऊँ|ऊं)गी(?=[\s,।!?.]|$)", r"\1गा", text)
+    text = re.sub(r"\b(\w+?)ungi\b", r"\1unga", text, flags=re.IGNORECASE)
+    text = re.sub(r"[बभ]hai\b", "भाई", text)          # half-Latin words the model sometimes writes
+
+    def latin(m):
+        w = m.group(1)
+        new = _FEM_WORDS_LATIN.get(w.lower(), w)
+        return (new.capitalize() if w[0].isupper() else new) + m.group(2)
+    text = re.sub(r"\b(" + "|".join(_FEM_WORDS_LATIN) + r")(\s+(?:hoon|hun|hu|hoo)\b)", latin, text, flags=re.IGNORECASE)
+    return text
 
 
 def ram_gb() -> float:
@@ -89,19 +123,22 @@ class LocalLLM:
         import time as _t
         reply_lang = self.reply_language.get(lang, lang)
         lang_name = LANG_NAMES.get(reply_lang, "the same language the user spoke")
-        script = {"hi": " (Devanagari script, the way people speak casual Hindi)", "pa": " (Gurmukhi script)",
+        script = {"hi": " (Devanagari script only, no English letters, the way friends speak casual everyday Hindi)", "pa": " (Gurmukhi script)",
                   "ta": " (Tamil script)", "te": " (Telugu script)"}.get(reply_lang, "")
         now = _t.strftime("%A %d %B %Y, %I:%M %p")
         prompt = SYSTEM_PROMPT.format(name=self.assistant_name, language=lang_name, script=script, now=now)
         return prompt + ("\n\n" + memory_context if memory_context else "")
 
     def stream_answer(self, text: str, lang: str, memory_context: str = "") -> Iterator[str]:
+        opts = dict(self.options)
+        if lang != "en":
+            opts["temperature"] = min(opts["temperature"], 0.3)      # fewer invented or repeated words in Hindi
         messages = [{"role": "system", "content": self.system_prompt(lang, memory_context)}, *self.history,
                     {"role": "user", "content": text}]
         reply = []
         try:
             for part in self.client.chat(model=self.model, messages=messages, stream=True, think=False,
-                                         keep_alive=self.keep_alive, options=self.options):
+                                         keep_alive=self.keep_alive, options=opts):
                 tok = part.message.content or ""
                 reply.append(tok)
                 yield tok
@@ -112,4 +149,4 @@ class LocalLLM:
                 raise OllamaNotRunning("Ollama isn't running. Start it with: brew services start ollama") from e
             raise
         self.history.append({"role": "user", "content": text})
-        self.history.append({"role": "assistant", "content": "".join(reply).strip()})
+        self.history.append({"role": "assistant", "content": masculine("".join(reply).strip())})

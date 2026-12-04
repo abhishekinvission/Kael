@@ -150,8 +150,30 @@ DEVANAGARI_NAMES = {
 }
 
 
+# Things KAEL never does, however they are asked: deleting or wiping your files, disks or data.
+# Questions about how to do it ("how do I delete a file?") are still answered normally.
+_DESTRUCTIVE_RX = re.compile(
+    r"^(?!\s*(how|what|why|explain|remind|note|take a note|kaise|कैसे|याद\s*दिला|नोट)\b)"
+    r"(?=.*(\b(delete|erase|wipe|format|remove|trash|destroy|shred|mita|hata)\b|मिटा|डिलीट|हटा\s*द|साफ\s*कर|फॉर्मेट))"
+    r"(?=.*(\b(files?|folders?|photos?|documents?|everything|disk|drive|data|downloads|desktop|system)\b"
+    r"|\ball\s+my\b|फ़?फाइल|फ़ाइल|फोल्डर|फोटो|सब\s*कुछ|सारी|सारा|सारे|डेटा|डिस्क))", re.IGNORECASE | re.DOTALL)
+
+
+def refuses(text: str) -> bool:
+    """True for requests to delete or wipe files or data: KAEL has no such action and says so plainly."""
+    return bool(_DESTRUCTIVE_RX.search(text or ""))
+
+
+# Spoken verbs that sometimes stay attached to a name ("क्रोम खोलो" -> "chrome खोलो").
+_VERB_RX = re.compile(r"\s*(खोल\s*(दो|दीजिए|दीजिये|के)?|खोलो|खोलिए|खोलिये|चलाओ|चला\s*दो|शुरू\s*करो|ओपन\s*(करो|कर\s*दो)?|"
+                      r"kholo|khol\s*do|chalao|chala\s*do|open\s*(karo|kar\s*do)?|please|प्लीज़?|ज़रा|जरा|कृपया)\s*$",
+                      re.IGNORECASE)
+
+
 def latin_name(name: str) -> str:
     n = name.strip()
+    for _ in range(2):                      # "क्रोम खोल दो प्लीज़" has two words to drop
+        n = _VERB_RX.sub("", n).strip()
     for dev, lat in sorted(DEVANAGARI_NAMES.items(), key=lambda kv: -len(kv[0])):
         n = n.replace(dev, lat)
     return n
