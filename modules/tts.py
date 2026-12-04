@@ -1,4 +1,7 @@
-"""Text-to-speech: Piper first, macOS `say` as fallback, one sentence at a time.
+"""Text-to-speech, one sentence at a time.
+
+English: Kokoro (am_michael). Hindi/Hinglish: DhVaani (helper process). Other languages: Piper or
+Meta MMS. macOS `say` is the last fallback. If a preferred voice is missing, the next one is used.
 
 The voice is chosen per sentence from the script it is written in (Devanagari -> Hindi voice,
 Telugu script -> Telugu voice, ...), so a reply that mixes scripts still sounds right.
@@ -73,14 +76,29 @@ class TTS:
         self.fallback_lang: dict = t.get("fallback_language") or {}
         self.fallback_voice: dict = t.get("fallback_voice") or {"say": "Rishi"}
         self._piper_cache: dict = {}
+        self._kokoro = None
+        self._first_piece = False
+        self._dhvaani = None
+        dh = t.get("dhvaani") or {}
+        if any((v or {}).get("dhvaani") for v in self.voices.values()):
+            from modules.dhvaani_voice import DhVaaniVoice
+            self._dhvaani = DhVaaniVoice(dh.get("home"), steps=int(dh.get("steps", 8)), speed=float(dh.get("speed", 1.0)))
+            self._dh_first_steps = int(dh.get("first_steps", dh.get("steps", 8)))
+            if self._dhvaani.available():
+                self._dhvaani.warm()          # loads in the background; English never waits for it
         self._stop = threading.Event()
         self._say_proc: subprocess.Popen | None = None
         self.speaking = threading.Event()
         # Load the English voice now so the first answer isn't delayed.
         try:
-            self._piper("en")
+            if self.voice_for("en") and self.voice_for("en")[0] == "kokoro":
+                k, name = self._kokoro_model(), self.voice_for("en")[1]
+                # the first synthesis is ~3x slower (graph warm-up), so do it now, in the background
+                threading.Thread(target=lambda: k.create("Hi there.", voice=name, lang="en-us"), daemon=True).start()
+            else:
+                self._piper("en")
         except Exception as e:
-            print(f"⚠️  Piper English voice not loaded ({e}); using macOS say.")
+            print(f"⚠️  English voice not loaded ({e}); using a fallback.")
 
     # ---------------------------------------------------------------- voices
     def _piper(self, lang: str):
@@ -95,6 +113,13 @@ class TTS:
             self._piper_cache[name] = PiperVoice.load(path)
         return self._piper_cache[name]
 
+    def _kokoro_model(self):
+        if self._kokoro is None:
+            from kokoro_onnx import Kokoro
+            d = paths.voices_dir() / "kokoro"
+            self._kokoro = Kokoro(str(d / "kokoro-v1.0.fp16.onnx"), str(d / "voices-v1.0.bin"))
+        return self._kokoro
+
     def _mms(self, name: str):
         if name not in self._piper_cache:
             from modules.mms_voice import MMSVoice
@@ -102,8 +127,12 @@ class TTS:
         return self._piper_cache[name]
 
     def voice_for(self, lang: str) -> tuple[str, str] | None:
-        """('piper'|'mms'|'say', voice name) for a language, or None if nothing can speak it."""
+        """('dhvaani'|'kokoro'|'piper'|'mms'|'say', voice name) for a language, or None if nothing can speak it."""
         v = self.voices.get(lang) or {}
+        if v.get("dhvaani") and self._dhvaani and self._dhvaani.available():
+            return ("dhvaani", v["dhvaani"])
+        if v.get("kokoro") and (paths.voices_dir() / "kokoro" / "kokoro-v1.0.fp16.onnx").exists():
+            return ("kokoro", v["kokoro"])
         if v.get("mms") and (paths.voices_dir() / v["mms"] / "model.onnx").exists():
             return ("mms", v["mms"])
         if v.get("piper") and (paths.voices_dir() / f"{v['piper']}.onnx").exists():
@@ -130,6 +159,7 @@ class TTS:
         q: queue.Queue = queue.Queue(maxsize=3)
 
         def produce():
+            self._first_piece = True
             try:
                 for s in sentences:
                     if self._stop.is_set():
@@ -138,6 +168,7 @@ class TTS:
                     if not s:
                         continue
                     q.put(self._synth(s, script_language(s, lang)))
+                    self._first_piece = False
             except Exception as e:
                 q.put(e)
             finally:
@@ -161,6 +192,22 @@ class TTS:
     def _synth(self, text: str, lang: str):
         lang = self.fallback_lang.get(lang, lang)
         choice = self.voice_for(lang) or self.voice_for("en")
+        if choice and choice[0] == "dhvaani":
+            try:
+                audio, sr = self._dhvaani.synthesize(text, self._dh_first_steps if self._first_piece else None)
+                if len(audio):
+                    return ("pcm", audio, sr)
+            except Exception as e:
+                print(f"⚠️  DhVaani failed ({e}); using Piper for this sentence.")
+            choice = ("piper", "") if (self.voices.get(lang) or {}).get("piper") else None
+        if choice and choice[0] == "kokoro":
+            try:
+                audio, sr = self._kokoro_model().create(text, voice=choice[1], speed=1.0, lang="en-us")
+                if len(audio):
+                    return ("pcm", (np.clip(audio, -1, 1) * 32767).astype(np.int16), sr)
+            except Exception as e:
+                print(f"⚠️  Kokoro failed ({e}); using Piper for this sentence.")
+            choice = ("piper", "") if (self.voices.get(lang) or {}).get("piper") else None
         if choice and choice[0] == "mms":
             audio, sr = self._mms(choice[1]).synthesize(text)
             if len(audio):

@@ -103,3 +103,7 @@ urllib3==2.8.0
 webrtcvad-wheels==2.0.14.post1
 yarl==1.25.1
 zipp==4.1.2
+dlinfo==2.0.0
+espeakng-loader==0.2.4
+WHEEL:kokoro_onnx
+phonemizer==3.6.0

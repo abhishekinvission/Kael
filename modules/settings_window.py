@@ -125,7 +125,14 @@ class Api:
             v = (cfg.get("tts", {}).get("voices") or {}).get(code) or {}
             piper = v.get("piper") if v.get("piper") and (paths.voices_dir() / f"{v['piper']}.onnx").exists() else None
             mms = v.get("mms") if v.get("mms") and (paths.voices_dir() / v["mms"] / "model.onnx").exists() else None
-            engine = (f"Piper · {piper.split('-')[1].title()} (male)" if piper else
+            kokoro = v.get("kokoro") and (paths.voices_dir() / "kokoro" / "kokoro-v1.0.fp16.onnx").exists()
+            dhv = False
+            if v.get("dhvaani"):
+                from modules.dhvaani_voice import DhVaaniVoice
+                dhv = DhVaaniVoice((cfg.get("tts", {}).get("dhvaani") or {}).get("home")).available()
+            engine = ("DhVaani (male, natural)" if dhv else
+                      f"Kokoro · {v['kokoro'].split('_')[-1].title()} (male, natural)" if kokoro else
+                      f"Piper · {piper.split('-')[1].title()} (male)" if piper else
                       "Meta MMS (male)" if mms else (f"macOS · {v['say']} (male)" if v.get("say") else None))
             reply = (cfg["llm"].get("reply_language") or {}).get(code)
             rows.append({"code": code, "name": name, "voice": engine,

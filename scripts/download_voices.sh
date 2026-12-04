@@ -18,6 +18,16 @@ for spec in en/en_US/john/medium/en_US-john-medium en/en_US/joe/medium/en_US-joe
   done
 done
 
+# English: Kokoro-82M (Apache-2.0), voice am_michael. Chosen by ear on 4 Dec.
+KO="https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
+mkdir -p "$ROOT/voices/kokoro"
+for f in kokoro-v1.0.fp16.onnx voices-v1.0.bin; do
+  [[ -s "$ROOT/voices/kokoro/$f" ]] && continue
+  echo "› $f"
+  curl -sSL --retry 8 --retry-all-errors -C - -o "$ROOT/voices/kokoro/$f" "$KO/$f"
+done
+# Hindi/Hinglish voice DhVaani needs its own Python + PyTorch: run scripts/setup_dhvaani.sh
+
 # Tamil and Punjabi: Meta MMS voices (CC-BY-NC 4.0, personal use), converted to ONNX.
 if [[ ! -s "$ROOT/voices/mms-tam/model.onnx" || ! -s "$ROOT/voices/mms-pan/model.onnx" ]]; then
   echo "› Tamil and Punjabi voices (needs: .venv/bin/pip install transformers onnx)"

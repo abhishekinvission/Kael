@@ -69,13 +69,19 @@ actions:
   enabled: false          # Phase 6. Until true, the assistant only answers questions.
 
 tts:
-  # Voice per language. Piper is used first, macOS `say` if Piper has none.
+  # Voice per language, in order of preference: dhvaani / kokoro / mms / piper / say.
   # Piper voice files live in voices/. `say` voices must be installed in System Settings > Accessibility > Spoken Content.
   # Male voices only (median pitch measured 2 Dec: male range is about 85-155 Hz).
+  # 4 Dec: picked by ear. English = Kokoro Michael; Hindi/Hinglish = DhVaani (cloned from a fixed male
+  # reference clip, assets/dhvaani/ref.wav). Piper stays as the fallback for both.
   voices:
-    en: {piper: "en_US-john-medium", say: "Rishi"}     # 96 Hz; fallback macOS Rishi 112 Hz
-    hi: {piper: "hi_IN-pratham-medium"}                # 100 Hz (Rohan, 137 Hz, is the other male option)
+    en: {kokoro: "am_michael", piper: "en_US-john-medium", say: "Rishi"}
+    hi: {dhvaani: "ref", piper: "hi_IN-pratham-medium"}
     te: {piper: "te_IN-venkatesh-medium"}              # 151 Hz
     ta: {mms: "mms-tam"}                               # Meta MMS Tamil (ONNX), approved by ear as male, 2 Dec
     pa: {mms: "mms-pan"}                               # Meta MMS Punjabi (ONNX), 142 Hz
+  dhvaani:
+    home: "~/Library/Application Support/KAEL/dhvaani"   # installed by scripts/setup_dhvaani.sh
+    steps: 8               # 8 = natural; 4 = about twice as fast, a little rougher
+    first_steps: 6         # the first piece of each answer: starts speaking sooner
   fallback_voice: {say: "Rishi"}                      # used if a voice file is missing; never the system default
