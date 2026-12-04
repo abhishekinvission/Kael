@@ -11,9 +11,13 @@ Say **"Hello Kael"** or hold **⌥ Space**, then talk.
 - **Listens** for a wake word or a push-to-talk hotkey, and keeps listening for follow-ups until you say "stop" or "bas".
 - **Understands** English, Hindi, Hinglish, Tamil, Telugu and Punjabi (Whisper large-v3-turbo on Apple Silicon).
 - **Answers** with a local model (Qwen3 8B or 4B via Ollama), like a friend: casual, with advice when you ask.
-- **Remembers** your name, preferences and past chats in a local SQLite database you can view and erase by voice.
-- **Speaks** with male voices only: Piper (English, Hindi, Telugu) and Meta MMS (Tamil, Punjabi).
-- **Controls your Mac** only from an allowlist, with per-action permissions (Allow / Ask every time / Never) and an action log.
+- **Remembers and learns**: your name, things you tell it, and lasting facts it notices in conversation, plus which
+  Mac actions you use often. Past chats are found by meaning. See and delete everything in Settings > Memory.
+- **Reads the news** from free RSS feeds (Indian, Hindi, markets and IPOs, tech, cricket, world). No account or key.
+- **Speaks** with male voices only: Kokoro (English), DhVaani (Hindi, Hinglish), Piper (Telugu) and Meta MMS (Tamil, Punjabi).
+- **Controls your Mac** only from an allowlist, with per-action permissions (Allow / Ask once / Ask every time / Never)
+  and an action log. "Ask once" is only offered for low-risk actions.
+- **Shares its tools with Claude Code** through MCP (`scripts/connect_claude_code.sh`).
 - **Hands big jobs to Claude** in the background through your signed-in Claude Code CLI (`claude -p`, your subscription, no API key):
   research with sources, writing, and more.
 - **Stays quiet during calls**: if another app (Teams, Zoom…) is using the microphone, KAEL closes its mic and doesn't speak.
@@ -101,5 +105,14 @@ settings stay in `~/Library/Application Support/KAEL/` and are excluded from thi
 ## Licences of third-party models
 
 Piper voices: see each voice's model card. Meta MMS Tamil and Punjabi voices: CC-BY-NC 4.0 (non-commercial).
-openWakeWord pre-trained models, Whisper and Qwen3: see their own licences. This repository doesn't include
-any model weights.
+openWakeWord pre-trained models, Whisper and Qwen3: see their own licences. Kokoro-82M: Apache-2.0.
+DhVaani-0.5 (ARTPARK-IISc): Apache-2.0. Vocos vocoder: MIT. Silero VAD: MIT. Qwen3-Embedding-0.6B: Apache-2.0.
+This repository doesn't include any model weights.
+
+## Credits
+
+- **OpenJarvis** (Apache-2.0): the prompt-injection patterns in `modules/injection_scan.py` are adapted from its
+  `security/injection_scanner.py` (licence note kept in the file). KAEL's permission tiers and rank-merged memory
+  search follow ideas from its `tools/approval_store.py` and `tools/storage/hybrid.py` (KAEL's own code).
+- **Silero VAD** (MIT, Silero Team): end-of-speech detection; `modules/silero_vad.py` follows its ONNX wrapper.
+- **Friday demo** (no licence, so ideas only, no code): fetching RSS feeds in parallel, and exposing tools over MCP.
