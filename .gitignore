@@ -43,3 +43,7 @@ web/dist/
 .DS_Store
 .vscode/
 .idea/
+
+# benchmark raw data holds answers built from your memory (name, facts): keep it local
+bench/*.json
+bench/*.log

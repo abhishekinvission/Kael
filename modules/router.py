@@ -33,6 +33,15 @@ _ACTION_RX = re.compile(
     re.I)
 
 
+# Words that might mean "do something on the Mac" but that the rules above didn't place. Only then is the
+# local model asked to classify (a model call costs ~0.5-1 s); everything else goes straight to an answer.
+_MAYBE_ACTION_RX = re.compile(
+    r"\b(open|launch|start|close|quit|play|pause|search|find|google|volume|mute|remind|reminder|note|lock|"
+    r"screenshot|folder|app|website|safari|chrome|youtube|spotify|whatsapp|mail|email|calendar|settings|"
+    r"khol\w*|chala\w*|band|dhoondh\w*|dhundh\w*|bajao|laga\w*|bhej\w*|kar do|kardo)\b|"
+    r"खोल|चला|बंद|ढूंढ|ढूँढ|बजा|लगा|भेज|कर दो|सेट|ऐप|वेबसाइट|फोल्डर|याद", re.I)
+
+
 # Questions that only the internet can answer (handled as a "research" task when allowed).
 _ONLINE_RX = re.compile(
     r"\b(news|headlines?|latest|this week|today'?s|what'?s new|new features?|release notes|update[sd]? (in|to|of|for)|"
@@ -59,7 +68,8 @@ class Router:
 
     def route(self, text: str, lang: str) -> Route:
         r = self._rules(text, lang)
-        if r is None and self.llm and (self.available_providers or self.actions_enabled):
+        if r is None and self.llm and (self.available_providers or
+                                       (self.actions_enabled and _MAYBE_ACTION_RX.search(text))):
             r = self._classify_with_llm(text, lang)
         r = r or Route("local_answer", reason="simple question")
         return self._make_available(r)
@@ -97,7 +107,10 @@ class Router:
         try:
             out = self.llm.client.generate(model=self.llm.model, prompt=prompt, format=schema, think=False,
                                            keep_alive=self.llm.keep_alive,
-                                           options={"temperature": 0, "num_predict": 40})
+                                           # same num_ctx as answers: a different one makes Ollama reload
+                                           # the whole model (measured 3-9 s, twice per question)
+                                           options={"temperature": 0, "num_predict": 40,
+                                                    "num_ctx": self.llm.options["num_ctx"]})
             return parse_route_json(out.response, self.default_provider)
         except Exception:
             return None
