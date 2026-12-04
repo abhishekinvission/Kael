@@ -27,7 +27,8 @@ const STATE = %s; const FACTS = %s; const ok = async () => ({ok: true});
 window.pywebview = { api: { get_state: async () => JSON.parse(JSON.stringify(STATE)), set_setting: ok, open_privacy: ok,
   request_microphone: ok, request_input_monitoring: ok, start_ollama: ok, save_key: ok, remove_key: ok,
   mic_start: async () => true, mic_level: async () => 0.3, mic_stop: ok, play_sample: ok,
-  memory_facts: async () => FACTS, memory_delete: ok, memory_forget_all: ok } };
+  memory_facts: async () => FACTS, memory_delete: ok, memory_forget_all: ok,
+  approvals: async () => [{text: 'Create a note in Notes', when: '04 Dec 2026'}, {text: 'Lock the screen', when: '04 Dec 2026'}], forget_approvals: ok } };
 setTimeout(() => window.dispatchEvent(new Event('pywebviewready')), 50);
 </script>""" % (json.dumps(state), json.dumps(facts))
 # What sits behind a transparent sidebar: the window's vibrancy. "bug" reproduces the reported case

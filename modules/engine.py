@@ -14,6 +14,7 @@ from modules.audio import MicError, Recorder, check_microphone, default_input_id
 from modules.hotkey import PushToTalk, input_monitoring_status
 from modules.llm import LocalLLM, OllamaNotRunning, masculine
 from modules.memory import Memory
+from modules.news import News, is_news_request
 from modules import actions as mac
 from modules import claude_bridge
 from modules.router import Router
@@ -79,6 +80,7 @@ class Assistant:
                                         log=self.log)
         self.router = Router(cfg, self.llm)
         self.gate = mac.Gatekeeper(cfg)
+        self.news = News(cfg)
         try:
             self.llm.check()
             self.llm.warm()
@@ -352,6 +354,8 @@ class Assistant:
             cmd = self.memory.handle_command(text, tr.language)
             if cmd:
                 return self._memory_command(cmd)
+        if self.news and self.news.enabled and is_news_request(text):
+            return self._answer_news(text, tr.language, t_end)
         r = self.router.route(text, tr.language)
         self.last_route = "Local (Qwen)" if r.route == "local_answer" else (r.provider or r.route)
         self.log(f"🧭 {r.route}{' → ' + r.provider if r.provider else ''}  ({r.reason})")
@@ -397,13 +401,19 @@ class Assistant:
             say(f"I'm not allowed to {what}. You can change that in Settings.",
                 f"मुझे यह करने की अनुमति नहीं है: {what}।")
             return True
-        if perm == "ask":
+        if perm in ("ask", "ask_once"):
             self.state, self.message = "speaking", "Speaking…"
-            say(f"I'll {what}. Shall I go ahead?", f"मैं यह करूँगा: {what}। करूँ?")
+            if perm == "ask_once":
+                say(f"I'll {what}. Shall I go ahead? If you say yes, I won't ask again for this.",
+                    f"मैं यह करूँगा: {what}। करूँ? हाँ कहोगे तो अगली बार नहीं पूछूँगा।")
+            else:
+                say(f"I'll {what}. Shall I go ahead?", f"मैं यह करूँगा: {what}। करूँ?")
             if not self._hear_yes():
                 self._record(text, plan, "cancelled")
                 say("Okay, cancelled.", "ठीक है, रद्द कर दिया।")
                 return True
+            if perm == "ask_once":
+                self.gate.remember(plan)
         if plan.action in ("ask_claude", "research"):
             return self._start_claude_task(text, plan, lang)
         try:
@@ -502,13 +512,30 @@ class Assistant:
         self.log(f"   you said: {said!r}")
         return bool(re.search(r"\b(yes|yeah|yep|ok|okay|sure|haan|han|ha|ji)\b|हाँ|हां|जी", said))
 
-    def _answer_locally(self, text: str, lang: str, t_end: float):
+    def _answer_news(self, text: str, lang: str, t_end: float):
+        """Headlines from free RSS feeds, read out by the local model."""
+        self.state, self.message = "thinking", "Getting the news…"
+        t0 = time.perf_counter()
+        ctx, items = self.news.context(text, lang)
+        self.log(f"📰 {len(items)} headlines in {time.perf_counter() - t0:.1f}s"
+                 f" from {', '.join(sorted({i['source'] for i in items})) or 'no source (offline?)'}")
+        if not items:
+            msg = ("मैं अभी न्यूज़ साइट्स तक नहीं पहुँच पाया। इंटरनेट चेक करके फिर पूछना।" if lang == "hi" else
+                   "I couldn't reach the news sites just now. Check the internet and ask me again.")
+            self.last_answer = msg
+            self.tts.speak(msg, "hi" if lang == "hi" else "en")
+            return True
+        # Hindi needs about twice the tokens of English for the same headlines
+        return self._answer_locally(text, lang, t_end, extra_context=ctx, max_tokens=200 if lang == "en" else 400)
+
+    def _answer_locally(self, text: str, lang: str, t_end: float, extra_context: str = "", max_tokens: int | None = None):
         first = {"t": None}
         shown: list[str] = []
 
         def tokens():
             ctx = self.memory.context_for(text) if self.memory else ""
-            for tok in self.llm.stream_answer(text, lang, ctx):
+            ctx = "\n\n".join(c for c in (ctx, extra_context) if c)
+            for tok in self.llm.stream_answer(text, lang, ctx, max_tokens):
                 shown.append(tok)
                 self.last_answer = masculine("".join(shown).strip())
                 yield tok

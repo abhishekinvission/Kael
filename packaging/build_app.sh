@@ -17,6 +17,7 @@ cp "$ROOT/main.py" "$ROOT/config.yaml" "$PKG/"
 cp -R "$ROOT/assets" "$PKG/assets"
 cp -R "$ROOT/voices" "$PKG/voices"                                    # Piper voices (bundled, read-only)
 mkdir -p "$PKG/models" && cp -R "$ROOT/models/openwakeword" "$PKG/models/openwakeword"
+cp -R "$ROOT/models/silero" "$PKG/models/silero"                      # Silero VAD (MIT)
 find "$PKG" -name "__pycache__" -prune -exec rm -rf {} +
 cp "$ROOT/packaging/icons/kael.icns" "$STAGE/icons/kael.icns"
 cat > "$PKG/__init__.py" <<'EOF'

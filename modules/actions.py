@@ -2,7 +2,7 @@
 no sending messages or email, no payments.
 
 Each action has a permission: "allow" (just do it), "ask" (say exactly what will happen and wait for
-a spoken yes; anything else or 10 s of silence cancels) or "never". Defaults are in ACTIONS, and you
+a spoken yes; anything else or 10 s of silence cancels), "ask_once" (low-risk actions only: asks once, then remembers the yes) or "never". Defaults are in ACTIONS, and you
 change them in Settings (stored under actions.permissions). Apps can also be blocked by name
 (actions.blocked_apps). Every request and decision is written to logs/actions.log.
 """
@@ -19,21 +19,27 @@ from pathlib import Path
 from modules import paths
 
 # name -> (default permission, what it does, in words for Settings)
-ACTIONS = {
-    "open_app":       ("allow", "Open an app"),
-    "open_website":   ("allow", "Open a website"),
-    "web_search":     ("allow", "Search the web in your browser"),
-    "open_folder":    ("allow", "Open a folder or file"),
-    "set_volume":     ("allow", "Change the volume"),
-    "read_clipboard": ("ask",   "Read your clipboard aloud"),
-    "create_note":    ("ask",   "Create a note in Notes"),
-    "create_reminder": ("ask",  "Create a reminder"),
-    "ask_claude":     ("ask",   "Send a task to Claude in the background (your words go to Anthropic)"),
-    "research":       ("ask",   "Search the internet for news and research (via Claude)"),
-    "claude_app":     ("ask",   "Type a request into the Claude app and send it"),
-    "lock_screen":    ("ask",   "Lock the screen"),
+ACTIONS = {   # id: (default permission, label, risk tier)
+    "open_app":       ("allow",    "Open an app", "trivial"),
+    "open_website":   ("allow",    "Open a website", "trivial"),
+    "web_search":     ("allow",    "Search the web in your browser", "trivial"),
+    "open_folder":    ("allow",    "Open a folder or file", "trivial"),
+    "set_volume":     ("allow",    "Change the volume", "trivial"),
+    "create_note":    ("ask_once", "Create a note in Notes", "low"),
+    "create_reminder": ("ask_once", "Create a reminder", "low"),
+    "lock_screen":    ("ask_once", "Lock the screen", "low"),
+    "read_clipboard": ("ask",      "Read your clipboard aloud", "high"),
+    "ask_claude":     ("ask",      "Send a task to Claude in the background (your words go to Anthropic)", "high"),
+    "research":       ("ask",      "Search the internet for news and research (via Claude)", "high"),
+    "claude_app":     ("ask",      "Type a request into the Claude app and send it", "high"),
 }
-PERMISSIONS = ("allow", "ask", "never")
+# Permission tiers (idea from OpenJarvis' approval store, Apache-2.0; KAEL's own code):
+# "ask_once" asks the first time and remembers your yes, but only for low-risk actions.
+# High-risk actions (anything that reads private data or sends your words off this Mac, and any future
+# shell command) can only be "ask" or "never": a yes is never remembered and they can't be set to allow.
+PERMISSIONS = ("allow", "ask_once", "ask", "never")
+HIGH_RISK_ALLOWED = ("ask", "never")
+APPROVAL_DAYS = 90       # a remembered yes expires after this
 
 FOLDERS = {"downloads": "~/Downloads", "documents": "~/Documents", "desktop": "~/Desktop",
            "pictures": "~/Pictures", "movies": "~/Movies", "music": "~/Music", "home": "~",
@@ -312,18 +318,58 @@ def _ask_claude(text: str) -> str:
 
 
 # ---------------------------------------------------------------------------------- permissions + log
+def allowed_permissions(action: str) -> tuple[str, ...]:
+    return HIGH_RISK_ALLOWED if ACTIONS.get(action, ("", "", "high"))[2] == "high" else PERMISSIONS
+
+
+def _fingerprint(plan: Plan) -> str:
+    """What a remembered yes covers: the app/site/folder for openers, the whole action otherwise."""
+    a = plan.args or {}
+    target = a.get("app") or a.get("url") or a.get("folder") or ""
+    return f"{plan.action}:{str(target).strip().lower()}" if plan.action in ("open_app", "open_website", "open_folder") \
+        else plan.action
+
+
 class Gatekeeper:
     def __init__(self, cfg: dict):
         a = cfg.get("actions") or {}
         self.enabled = bool(a.get("enabled", False))
-        self.perms = {k: v[0] for k, v in ACTIONS.items()} | {
-            k: v for k, v in (a.get("permissions") or {}).items() if k in ACTIONS and v in PERMISSIONS}
+        self.perms = {k: v[0] for k, v in ACTIONS.items()}
+        for k, v in (a.get("permissions") or {}).items():
+            if k in ACTIONS and v in allowed_permissions(k):
+                self.perms[k] = v
         self.blocked_apps = [b.lower() for b in (a.get("blocked_apps") or [])]
+        self._file = paths.user_data_dir() / "approvals.json"
 
     def permission(self, plan: Plan) -> str:
+        """allow / ask_once / ask / never for this exact request."""
         if plan.action == "open_app" and any(b in plan.args.get("app", "").lower() for b in self.blocked_apps):
             return "never"
-        return self.perms.get(plan.action, "never")
+        perm = self.perms.get(plan.action, "never")
+        if perm not in allowed_permissions(plan.action):
+            perm = "ask"
+        if perm == "ask_once" and _fingerprint(plan) in self.approvals():
+            return "allow"
+        return perm
+
+    # ---- remembered approvals (low-risk actions only)
+    def approvals(self) -> dict[str, float]:
+        try:
+            data = json.loads(self._file.read_text())
+        except Exception:
+            return {}
+        cutoff = time.time() - APPROVAL_DAYS * 86400
+        return {k: t for k, t in data.items() if t > cutoff}
+
+    def remember(self, plan: Plan) -> None:
+        if ACTIONS.get(plan.action, ("", "", "high"))[2] == "high":
+            return                      # never remember a yes for a high-risk action
+        data = self.approvals()
+        data[_fingerprint(plan)] = time.time()
+        self._file.write_text(json.dumps(data, indent=1))
+
+    def forget_approvals(self) -> None:
+        self._file.unlink(missing_ok=True)
 
 
 def log(request: str, plan: Plan | None, decision: str, result: str = "") -> None:

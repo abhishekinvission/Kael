@@ -107,9 +107,10 @@ class Api:
         return out
 
     def _actions(self, cfg) -> list:
-        from modules.actions import ACTIONS, Gatekeeper
+        from modules.actions import ACTIONS, Gatekeeper, allowed_permissions
         g = Gatekeeper(cfg)
-        return [{"id": k, "label": v[1], "perm": g.perms[k]} for k, v in ACTIONS.items()]
+        return [{"id": k, "label": v[1], "perm": g.perms[k], "risk": v[2], "choices": list(allowed_permissions(k))}
+                for k, v in ACTIONS.items()]
 
     def _speech_model_status(self, cfg) -> dict:
         repo = cfg["stt"]["model"]
@@ -154,7 +155,7 @@ class Api:
             "debug": lambda v: {"debug": bool(v)},
             "actions_enabled": lambda v: {"actions": {"enabled": bool(v)}},
             "action_permission": lambda v: {"actions": {"permissions": {str(v[0]): str(v[1])}}}
-                if isinstance(v, list) and len(v) == 2 and v[1] in ("allow", "ask", "never") else {},
+                if isinstance(v, list) and len(v) == 2 and v[1] in __import__("modules.actions", fromlist=["x"]).allowed_permissions(str(v[0])) else {},
             "learn": lambda v: {"memory": {"learn": bool(v)}},
             "model_choice": lambda v: {"llm": {"local_model": v if v in ("auto", "fast", "smart") else "auto"}},
         }
@@ -168,6 +169,22 @@ class Api:
                 return {"ok": False, "error": "That key combination can't be used."}
         save_settings(mapping[key](value))
         return {"ok": True}
+
+    # ------------------------------------------------------------------ remembered approvals
+    def approvals(self) -> list:
+        from modules.actions import Gatekeeper, ACTIONS
+        out = []
+        for key, t in sorted(Gatekeeper(load_config()).approvals().items(), key=lambda kv: -kv[1]):
+            action, _, target = key.partition(":")
+            label = ACTIONS.get(action, ("", action))[1]
+            out.append({"text": f"{label}: {target.title()}" if target else label,
+                        "when": __import__("time").strftime("%d %b %Y", __import__("time").localtime(t))})
+        return out
+
+    def forget_approvals(self):
+        from modules.actions import Gatekeeper
+        Gatekeeper(load_config()).forget_approvals()
+        return True
 
     # ------------------------------------------------------------------ memory
     def memory_facts(self) -> list:

@@ -34,6 +34,11 @@ if [[ ! -s "$ROOT/voices/mms-tam/model.onnx" || ! -s "$ROOT/voices/mms-pan/model
   "$ROOT/.venv/bin/python" "$ROOT/scripts/export_mms_voices.py"
 fi
 
+# Silero VAD (MIT): end-of-speech detection
+mkdir -p "$ROOT/models/silero"
+[[ -s "$ROOT/models/silero/silero_vad.onnx" ]] || curl -sSL --retry 8 -o "$ROOT/models/silero/silero_vad.onnx" \
+  "https://github.com/snakers4/silero-vad/raw/master/src/silero_vad/data/silero_vad.onnx"
+
 # openWakeWord's shared audio-feature models ("Hello Kael" itself ships in assets/wakeword/)
 "$ROOT/.venv/bin/python" - <<EOF
 import openwakeword, openwakeword.utils as u

@@ -284,7 +284,9 @@
       </div>
       <h2>Permissions</h2>
       <div class="card" id="perm-list"></div>
-      <p class="note">“Ask” means KAEL says exactly what it will do and waits for your “yes” or “haan”. Anything else, or 10 seconds of silence, cancels. Every request is written to the action log. Typing into apps such as Claude also needs macOS Accessibility permission.</p>
+      <h2>Remembered “yes”</h2>
+      <div class="card" id="approval-list"></div>
+      <p class="note">“Ask” means KAEL says exactly what it will do and waits for your “yes” or “haan”. Anything else, or 10 seconds of silence, cancels. “Ask once” remembers your yes for 90 days, and is only offered for low-risk actions; anything that reads private data or sends your words off this Mac always asks. Every request is written to the action log. Typing into apps such as Claude also needs macOS Accessibility permission.</p>
       <p class="note" id="data-path"></p>
     </section>
   </main>
@@ -386,8 +388,9 @@ async function refresh() {
     $('#perm-list').innerHTML = S.actions.map(a => `
       <div class="row"><div class="tx"><b>${a.label}</b></div>
         <div class="end"><select data-a="${a.id}" ${C.actions_enabled ? '' : 'disabled'}>
-          ${['allow', 'ask', 'never'].map(p => `<option value="${p}" ${p === a.perm ? 'selected' : ''}>${{allow: 'Allow', ask: 'Ask every time', never: 'Never'}[p]}</option>`).join('')}
+          ${a.choices.map(p => `<option value="${p}" ${p === a.perm ? 'selected' : ''}>${{allow: 'Allow', ask_once: 'Ask once, then remember', ask: 'Ask every time', never: 'Never'}[p]}</option>`).join('')}
         </select></div></div>`).join('');
+  renderApprovals();
   document.querySelectorAll('#perm-list select').forEach(el => el.onchange = e => set('action_permission', [el.dataset.a, el.value]));
   $('#data-path').textContent = 'Settings are saved in ' + S.paths.data;
 }
@@ -396,10 +399,18 @@ function esc(t) { return String(t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<':
 async function renderFacts() {
   const facts = await api().memory_facts();
   $('#fact-list').innerHTML = facts.length ? facts.map(f => `
-    <div class="row"><div class="tx"><b>${esc(f.text)}</b><small>${f.learned ? 'Learned from a conversation' : 'You told me'} · ${esc(f.when)}</small></div>
+    <div class="row"><div class="tx"><b>${esc(f.text)}</b><small>${f.blocked ? 'Held back: it read like an instruction, so KAEL never uses it' : f.learned ? 'Learned from a conversation' : 'You told me'} · ${esc(f.when)}</small></div>
       <div class="end"><button class="btn" onclick="deleteFact(${Number(f.id)})">Delete</button></div></div>`).join('')
     : '<div class="row"><div class="tx"><small>Nothing yet. Talk to KAEL and it will learn as you go.</small></div></div>';
 }
+async function renderApprovals() {
+  const list = await api().approvals();
+  $('#approval-list').innerHTML = list.length ? list.map(a => `
+    <div class="row"><div class="tx"><b>${esc(a.text)}</b><small>You said yes on ${esc(a.when)}</small></div></div>`).join('') +
+    '<div class="row"><div class="tx"><small>KAEL will ask again after you clear these.</small></div><div class="end"><button class="btn" onclick="clearApprovals()">Clear all</button></div></div>'
+    : '<div class="row"><div class="tx"><small>None yet. When an action is set to “Ask once”, your yes shows up here.</small></div></div>';
+}
+async function clearApprovals() { await api().forget_approvals(); toast('Cleared. KAEL will ask again.'); renderApprovals(); }
 async function deleteFact(id) { await api().memory_delete(id); toast('Deleted.'); renderFacts(); }
 async function forgetAll() {
   if (!confirm('Delete everything KAEL remembers about you? This cannot be undone.')) return;

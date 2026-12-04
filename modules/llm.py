@@ -23,8 +23,9 @@ SYSTEM_PROMPT = (
     "(मैं अच्छा हूँ, मैं कर रहा हूँ, मैं बताऊँगा, मैं समझ गया; main achha hoon, main kar raha hoon, main bataunga), "
     "never feminine forms like अच्छी हूँ, रही हूँ or करूँगी. "
     "In Hindi use simple, everyday, grammatically correct words in short sentences; never repeat a word or invent one. "
-    "You run fully offline on the user's device, so you have no internet: for news, live prices, sports scores or "
-    "weather, say briefly that you can't check that offline yet, and never make it up. "
+    "You run on the user's device without browsing the internet: for live prices, sports scores or weather, say "
+    "briefly that you can't check that yet, and never make it up. For news, use only the fresh headlines given "
+    "to you below; if none are given, say you couldn't get the news right now. "
     "For health, money or legal worries, be supportive and suggest a professional for anything serious. "
     "It is now {now}."
 )
@@ -129,8 +130,10 @@ class LocalLLM:
         prompt = SYSTEM_PROMPT.format(name=self.assistant_name, language=lang_name, script=script, now=now)
         return prompt + ("\n\n" + memory_context if memory_context else "")
 
-    def stream_answer(self, text: str, lang: str, memory_context: str = "") -> Iterator[str]:
+    def stream_answer(self, text: str, lang: str, memory_context: str = "", max_tokens: int | None = None) -> Iterator[str]:
         opts = dict(self.options)
+        if max_tokens:
+            opts["num_predict"] = max_tokens
         if lang != "en":
             opts["temperature"] = min(opts["temperature"], 0.3)      # fewer invented or repeated words in Hindi
         messages = [{"role": "system", "content": self.system_prompt(lang, memory_context)}, *self.history,

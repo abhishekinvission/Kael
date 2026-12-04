@@ -25,8 +25,10 @@ wakeword:
 audio:
   sample_rate: 16000
   frame_ms: 30            # webrtcvad accepts 10, 20 or 30 ms frames
-  vad_aggressiveness: 2   # 0 (lenient) .. 3 (strict)
-  end_silence_ms: 800     # stop after this much silence once speech has started
+  vad: silero             # silero (MIT, models/silero) tells speech from noise better; webrtc = the old detector
+  vad_aggressiveness: 2   # webrtcvad only: 0 (lenient) .. 3 (strict)
+  end_silence_ms: 800     # webrtcvad: stop after this much silence once speech has started
+  end_silence_ms_silero: 750   # Silero: tested 4 Dec, same cut-off rate as webrtc at 800; also stops while you type
   no_speech_timeout_s: 5  # give up if nothing is said
   max_record_s: 15
   highpass_hz: 120        # removes mains hum (your mic picks up a strong 50 Hz hum)
@@ -62,6 +64,10 @@ conversation:
   follow_up_timeout_s: 8    # end the conversation after this much silence
   echo_gap_s: 0.35          # wait after speaking so the mic doesn't hear the assistant's own voice
   # end_phrases: [...]      # optional: your own list of ways to end (default covers English and Hindi)
+
+news:
+  enabled: true             # "what's the news?", "IPO news", "क्रिकेट की खबरें": free RSS headlines, no account or key
+  timeout_s: 5              # per feed; feeds are fetched at the same time. Edit/add feeds under news.feeds (see modules/news.py)
 
 router:
   default_cloud_provider: claude   # used for non-English questions once cloud keys are set up (Phase 4)

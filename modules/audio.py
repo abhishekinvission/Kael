@@ -1,4 +1,5 @@
-"""Microphone recording with webrtcvad end-of-speech detection, plus the activation chime.
+"""Microphone recording with end-of-speech detection (Silero VAD, or webrtcvad if its model is missing),
+plus the activation chime.
 
 Audio stays in memory. It is written to disk only when config `debug: true`.
 """
@@ -140,7 +141,17 @@ class Recorder:
         self.frame_ms = int(a["frame_ms"])
         self.frame_len = self.sr * self.frame_ms // 1000
         self.vad = webrtcvad.Vad(int(a["vad_aggressiveness"]))
-        self.end_silence_frames = int(a["end_silence_ms"]) // self.frame_ms
+        self.silero = None
+        if a.get("vad", "silero") == "silero":
+            try:
+                from modules.silero_vad import SileroVAD
+                model = paths.resource("models/silero/silero_vad.onnx")
+                if model.exists():
+                    self.silero = SileroVAD(model, self.sr)
+            except Exception as e:
+                print(f"⚠️  Silero VAD not loaded ({e}); using webrtcvad.")
+        end_ms = int(a.get("end_silence_ms_silero", 750)) if self.silero else int(a["end_silence_ms"])
+        self.end_silence_frames = end_ms // self.frame_ms
         self.no_speech_frames = int(float(a["no_speech_timeout_s"]) * 1000) // self.frame_ms
         self.max_frames = int(float(a["max_record_s"]) * 1000) // self.frame_ms
         self.debug = bool(cfg.get("debug", False))
@@ -264,6 +275,9 @@ class Recorder:
         use = self.preroll_frames if getattr(self, "_use_preroll", True) else 0
         frames: list[bytes] = [pcm for pcm, _ in before[-use:]] if use else []
         n_new = 0
+        talking = False
+        if self.silero:
+            self.silero.reset()
         speech_started = False
         silence_run = 0
         speech_run = 0
@@ -284,8 +298,7 @@ class Recorder:
                 frames.append(pcm)
                 n_new += 1
                 # the first 600 ms after the press is not used for detection, so the chime (0.56 s) is not taken as speech
-                is_speech = (n_new > 20 and rms > noise * self.energy_ratio
-                             and self.vad.is_speech(pcm, self.sr))
+                is_speech, talking = self._is_speech(pcm, rms, noise, n_new, talking)
                 speech_run = speech_run + 1 if is_speech else 0
                 if speech_run >= 3:  # 90 ms of steady speech, so a click or bump does not count
                     speech_started = True
@@ -308,6 +321,15 @@ class Recorder:
         if self.debug and len(pcm):
             self._save_debug(pcm)
         return Recording(audio, self.sr, speech_started, reason or "released")
+
+    def _is_speech(self, pcm: bytes, rms: float, noise: float, n_new: int, talking: bool) -> tuple[bool, bool]:
+        """(is this frame speech, state for the next frame). Silero keeps 'talking' through brief dips
+        (on at 0.5, off below 0.35); the first 600 ms after the press is ignored for the chime."""
+        if self.silero:
+            p = self.silero.feed(pcm)
+            talking = p >= 0.5 or (talking and p >= 0.35)
+            return (n_new > 20 and talking and rms > noise * 1.5), talking
+        return (n_new > 20 and rms > noise * self.energy_ratio and self.vad.is_speech(pcm, self.sr)), False
 
     def _save_debug(self, pcm: np.ndarray) -> None:
         p = paths.debug_audio_dir() / time.strftime("rec_%Y%m%d_%H%M%S.wav")
