@@ -149,6 +149,7 @@
     <button data-p="listen"><span class="ico c-red"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>Listening</button>
     <button data-p="voices"><span class="ico c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></span>Languages &amp; Voices</button>
     <button data-p="ai"><span class="ico c-indigo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7z"/></svg></span>AI Models</button>
+    <button data-p="memory"><span class="ico c-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a3 3 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></svg></span>Memory</button>
     <button data-p="privacy"><span class="ico c-gray"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V8a5 5 0 0 1 10 0v2h1v11H6V10zm2 0h6V8a3 3 0 0 0-6 0z"/></svg></span>Privacy &amp; Actions</button>
     <div class="spacer"></div>
     <div class="foot">Changes save automatically. KAEL restarts to apply them.</div>
@@ -248,6 +249,23 @@
           </select></div></div>
       </div>
       <p class="note">KAEL runs fully offline: your voice, questions and memories never leave this Mac. Internet features like news and weather can be added later.</p>
+    </section>
+
+    <!-- MEMORY -->
+    <section id="memory">
+      <h1>Memory</h1>
+      <p class="lede">What KAEL knows about you. It's stored only on this Mac.</p>
+      <div class="card">
+        <div class="row"><div class="tx"><b>Learn from what I say</b><small>KAEL notes lasting things you mention, like your job, routines and how you like answers. It also remembers which Mac actions you use often.</small></div>
+          <div class="end"><label class="sw"><input type="checkbox" id="learn"><span></span></label></div></div>
+      </div>
+      <h2>What KAEL knows</h2>
+      <div class="card" id="fact-list"></div>
+      <p class="note">You can also say “what do you remember about me”, “forget where I live” or “forget everything”.</p>
+      <div class="card">
+        <div class="row"><div class="tx"><b>Forget everything</b><small>Deletes all facts, past conversations and action history. This can't be undone.</small></div>
+          <div class="end"><button class="btn" onclick="forgetAll()">Forget everything</button></div></div>
+      </div>
     </section>
 
     <!-- PRIVACY -->
@@ -357,6 +375,10 @@ async function refresh() {
   $('#model-choice').value = C.model_choice;
   $('#model-hint').textContent = `Your Mac has ${C.ram_gb} GB of memory. Automatic uses ${C.ram_gb >= 17 ? 'Smarter' : 'Faster'}.`;
 
+  // memory
+  $('#learn').checked = C.learn;
+  renderFacts();
+
   // privacy
   $('#debug').checked = C.debug;
   $('#actions').checked = C.actions_enabled;
@@ -368,6 +390,20 @@ async function refresh() {
         </select></div></div>`).join('');
   document.querySelectorAll('#perm-list select').forEach(el => el.onchange = e => set('action_permission', [el.dataset.a, el.value]));
   $('#data-path').textContent = 'Settings are saved in ' + S.paths.data;
+}
+
+function esc(t) { return String(t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])); }
+async function renderFacts() {
+  const facts = await api().memory_facts();
+  $('#fact-list').innerHTML = facts.length ? facts.map(f => `
+    <div class="row"><div class="tx"><b>${esc(f.text)}</b><small>${f.learned ? 'Learned from a conversation' : 'You told me'} · ${esc(f.when)}</small></div>
+      <div class="end"><button class="btn" onclick="deleteFact(${Number(f.id)})">Delete</button></div></div>`).join('')
+    : '<div class="row"><div class="tx"><small>Nothing yet. Talk to KAEL and it will learn as you go.</small></div></div>';
+}
+async function deleteFact(id) { await api().memory_delete(id); toast('Deleted.'); renderFacts(); }
+async function forgetAll() {
+  if (!confirm('Delete everything KAEL remembers about you? This cannot be undone.')) return;
+  await api().memory_forget_all(); toast('Memory erased.'); renderFacts();
 }
 
 async function set(key, val) {
@@ -412,6 +448,7 @@ $('#sens').onchange = e => set('wake_threshold', 0.8 - e.target.value / 100 * 0.
 $('#model-choice').onchange = e => set('model_choice', e.target.value);
 $('#debug').onchange = e => set('debug', e.target.checked);
 $('#actions').onchange = e => set('actions_enabled', e.target.checked);
+$('#learn').onchange = e => set('learn', e.target.checked);
 
 // hotkey recorder
 $('#hotkey-btn').onclick = () => {

@@ -24,7 +24,7 @@ PROVIDERS = {  # id -> (label, environment variable LiteLLM reads)
     "openai": ("ChatGPT (OpenAI)", "OPENAI_API_KEY"),
 }
 LANGS = {"en": "English", "hi": "Hindi", "pa": "Punjabi", "ta": "Tamil", "te": "Telugu"}
-SAMPLES = {"en": "Hi! This is how I sound in English.", "hi": "नमस्ते! मैं हिंदी में ऐसे बोलती हूँ।",
+SAMPLES = {"en": "Hi! This is how I sound in English.", "hi": "नमस्ते! मैं हिंदी में ऐसे बोलता हूँ।",
            "te": "నమస్కారం! నేను తెలుగులో ఇలా మాట్లాడతాను.", "ta": "வணக்கம்! நான் தமிழில் இப்படிப் பேசுவேன்.",
            "pa": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ!"}
 PRIVACY_URLS = {
@@ -82,6 +82,7 @@ class Api:
                 "keep_alive": cfg["llm"].get("keep_alive", "10m"),
                 "debug": bool(cfg.get("debug")),
                 "actions_enabled": bool(cfg["actions"].get("enabled")),
+                "learn": bool((cfg.get("memory") or {}).get("learn", True)),
             },
             "paths": {"data": str(paths.user_data_dir())},
         }
@@ -154,6 +155,7 @@ class Api:
             "actions_enabled": lambda v: {"actions": {"enabled": bool(v)}},
             "action_permission": lambda v: {"actions": {"permissions": {str(v[0]): str(v[1])}}}
                 if isinstance(v, list) and len(v) == 2 and v[1] in ("allow", "ask", "never") else {},
+            "learn": lambda v: {"memory": {"learn": bool(v)}},
             "model_choice": lambda v: {"llm": {"local_model": v if v in ("auto", "fast", "smart") else "auto"}},
         }
         if key not in mapping:
@@ -166,6 +168,21 @@ class Api:
                 return {"ok": False, "error": "That key combination can't be used."}
         save_settings(mapping[key](value))
         return {"ok": True}
+
+    # ------------------------------------------------------------------ memory
+    def memory_facts(self) -> list:
+        from modules.memory import Memory
+        return Memory().all_facts()
+
+    def memory_delete(self, fact_id):
+        from modules.memory import Memory
+        Memory().delete_fact(int(fact_id))
+        return True
+
+    def memory_forget_all(self):
+        from modules.memory import Memory
+        Memory().forget_everything()
+        return True
 
     # ------------------------------------------------------------------ permissions
     def open_privacy(self, kind: str):

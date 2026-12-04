@@ -74,11 +74,16 @@ class Assistant:
         self.tts = TTS(cfg)
         self.memory = Memory() if (cfg.get("memory") or {}).get("enabled", True) else None
         self.llm = LocalLLM(cfg)
+        if self.memory:
+            self.memory.enable_learning(self.llm, cfg, busy=lambda: self.state in ("thinking", "speaking", "starting"),
+                                        log=self.log)
         self.router = Router(cfg, self.llm)
         self.gate = mac.Gatekeeper(cfg)
         try:
             self.llm.check()
             self.llm.warm()
+            if self.memory:
+                self.memory.warm()
             self.log(f"Local model: {self.llm.model} (unloads after {self.llm.keep_alive} idle)")
         except OllamaNotRunning as e:
             self.log(f"⚠️  {e}")
@@ -272,6 +277,8 @@ class Assistant:
         self.message = "Listening…"
         self.stt.prime()  # wake the GPU up while you talk (hides a multi-second delay after idle)
         self.llm.warm()   # load the local model while you talk, so the answer isn't delayed
+        if self.memory:
+            self.memory.warm()
         threading.Thread(target=self._turn, daemon=True).start()
 
     # ---------------------------------------------------------------- a conversation
@@ -354,12 +361,18 @@ class Assistant:
                 return done
         return self._answer_locally(text, tr.language, t_end)
 
+    def _record(self, request: str, plan, decision: str, result: str = "") -> None:
+        """Action log on disk, plus the task history KAEL learns your habits from."""
+        mac.log(request, plan, decision, result)
+        if self.memory and plan is not None:
+            self.memory.add_task(request, plan.action, plan.args, decision)
+
     def _do_action(self, text: str, lang: str) -> bool | None:
         """Run a permission-gated Mac action. None = it wasn't an action after all (answer instead)."""
         speak_lang = "hi" if lang == "hi" else "en"
         say = lambda en, hi: self.tts.speak(hi if speak_lang == "hi" else en, speak_lang)
         if mac.refuses(text):
-            mac.log(text, None, "refused_destructive")
+            self._record(text, None, "refused_destructive")
             self.last_answer = "I can't delete or wipe files. That's a safety rule."
             say("I can't delete or wipe files or data, that's one of my safety rules. "
                 "I can open the folder for you so you can do it yourself.",
@@ -367,20 +380,20 @@ class Assistant:
                 "चाहो तो मैं फोल्डर खोल देता हूँ, तुम खुद कर लेना।")
             return True
         if not self.gate.enabled:
-            mac.log(text, None, "actions_off")
+            self._record(text, None, "actions_off")
             say("I need your permission for that. Turn on Allow Mac actions in the KAEL menu.",
                 "इसके लिए मुझे अनुमति चाहिए। KAEL मेन्यू में Allow Mac actions चालू कीजिए।")
             return True
         plan = mac.understand(text, self.llm)
         if plan is None:
-            mac.log(text, None, "not_an_action")
+            self._record(text, None, "not_an_action")
             return None
         what = mac.describe(plan)
         perm = self.gate.permission(plan)
         self.log(f"🛠  {plan.action} {plan.args} → permission: {perm}")
         self.last_answer = what
         if perm == "never":
-            mac.log(text, plan, "refused_by_permission")
+            self._record(text, plan, "refused_by_permission")
             say(f"I'm not allowed to {what}. You can change that in Settings.",
                 f"मुझे यह करने की अनुमति नहीं है: {what}।")
             return True
@@ -388,20 +401,20 @@ class Assistant:
             self.state, self.message = "speaking", "Speaking…"
             say(f"I'll {what}. Shall I go ahead?", f"मैं यह करूँगा: {what}। करूँ?")
             if not self._hear_yes():
-                mac.log(text, plan, "cancelled")
+                self._record(text, plan, "cancelled")
                 say("Okay, cancelled.", "ठीक है, रद्द कर दिया।")
                 return True
         if plan.action in ("ask_claude", "research"):
             return self._start_claude_task(text, plan, lang)
         try:
             result = mac.execute(plan)
-            mac.log(text, plan, "done" if perm == "allow" else "confirmed_done", result)
+            self._record(text, plan, "done" if perm == "allow" else "confirmed_done", result)
             self.log(f"✅ {result}")
             self.last_answer = result
             self.state, self.message = "speaking", "Speaking…"
             say(result, "हो गया।")
         except Exception as e:
-            mac.log(text, plan, "failed", str(e))
+            self._record(text, plan, "failed", str(e))
             self.log(f"⚠️  action failed: {e}")
             say(str(e), "माफ़ कीजिए, यह नहीं हो पाया।")
         return True
@@ -411,7 +424,7 @@ class Assistant:
         kind = "research" if plan.action == "research" else "ask"
         task = claude_bridge.Task(kind, plan.args["text"], "hi" if lang == "hi" else "en")
         self.tasks.append(task)
-        mac.log(request, plan, "started_background")
+        self._record(request, plan, "started_background")
         self.log(f"🚀 Claude {kind} task started: {task.request}")
         self.tts.speak("On it. I'll tell you when it's ready." if task.language == "en" else
                        "ठीक है, तैयार होते ही बताता हूँ।", task.language)
@@ -422,11 +435,11 @@ class Assistant:
         secs = time.time() - task.started
         if task.status == "done":
             self.log(f"📬 Claude {task.kind} done in {secs:.0f}s, saved to {task.file}")
-            mac.log(task.request, None, "claude_done", str(task.file))
+            self._record(task.request, None, "claude_done", str(task.file))
             msg = task.spoken or "It's ready. I saved the details in your KAEL Projects notes."
         else:
             self.log(f"⚠️  Claude {task.kind} failed after {secs:.0f}s: {task.error}")
-            mac.log(task.request, None, "claude_failed", task.error)
+            self._record(task.request, None, "claude_failed", task.error)
             msg = task.error
         self.announce(msg, task.language)
 

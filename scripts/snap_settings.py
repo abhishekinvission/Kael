@@ -20,13 +20,16 @@ if os.environ.get("IM_STATE"):           # show a permission state other than th
     state["permissions"]["input_monitoring"] = os.environ["IM_STATE"]
 from modules.settings_window import settings_html
 html = open(os.environ["HTML"], encoding="utf-8").read() if os.environ.get("HTML") else settings_html()
+from modules.memory import Memory
+facts = Memory(os.environ.get("MEMDB") or None).all_facts()   # MEMDB = show a test memory instead of yours
 stub = """<script>
-const STATE = %s; const ok = async () => ({ok: true});
+const STATE = %s; const FACTS = %s; const ok = async () => ({ok: true});
 window.pywebview = { api: { get_state: async () => JSON.parse(JSON.stringify(STATE)), set_setting: ok, open_privacy: ok,
   request_microphone: ok, request_input_monitoring: ok, start_ollama: ok, save_key: ok, remove_key: ok,
-  mic_start: async () => true, mic_level: async () => 0.3, mic_stop: ok, play_sample: ok } };
+  mic_start: async () => true, mic_level: async () => 0.3, mic_stop: ok, play_sample: ok,
+  memory_facts: async () => FACTS, memory_delete: ok, memory_forget_all: ok } };
 setTimeout(() => window.dispatchEvent(new Event('pywebviewready')), 50);
-</script>""" % json.dumps(state)
+</script>""" % (json.dumps(state), json.dumps(facts))
 # What sits behind a transparent sidebar: the window's vibrancy. "bug" reproduces the reported case
 # (light vibrancy behind a dark-mode page). The fixed page paints its own sidebar, so this has no effect.
 behind = os.environ.get("BEHIND", "#2b2b2e" if mode == "dark" else "#e3e5ea")

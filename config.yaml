@@ -5,6 +5,8 @@ identity:
 
 memory:
   enabled: true             # remembers your name, preferences and past chats in kael_memory.db on this device only
+  learn: true               # also learns facts about you from what you say (see and delete them in Settings > Memory)
+  embed_model: "qwen3-embedding:0.6b"   # finds past chats by meaning (Ollama, Apache-2.0, 639 MB); missing = word search only
 
 debug: false              # true = save each recording to debug_audio/ (off by default for privacy)
 
