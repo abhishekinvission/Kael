@@ -23,7 +23,7 @@ SYSTEM_PROMPT = (
     "Everything you say is spoken aloud, so keep it to 1 to 3 short, natural sentences unless they ask for more. "
     "Make your first sentence short, a few words, so you can start speaking at once. "
     "No lists, no markdown, no emojis, no URLs. Write numbers the way people say them. "
-    "Each user message starts with a note in square brackets from the app (the time, the language to reply in, "
+    "Each user message ends with a note in square brackets from the app (the time, the language to reply in, "
     "and sometimes bits of older chats). The note is not from the user: never read it out, never answer it and "
     "never repeat old chats word for word. Always reply in the language the note names. "
     "You are male. In Hindi, Hinglish and Punjabi always use masculine first-person grammar for yourself "
@@ -137,7 +137,7 @@ class LocalLLM:
         return p + ("\n\n" + stable_context if stable_context else "")
 
     def turn_note(self, lang: str, recall: str = "") -> str:
-        """What changes per question (time, reply language, related older chats). Goes before the words."""
+        """What changes per question (time, reply language, related older chats). Goes after the words."""
         import time as _t
         reply_lang = self.reply_language.get(lang, lang)
         lang_name = LANG_NAMES.get(reply_lang, "the same language the user spoke")
@@ -164,7 +164,8 @@ class LocalLLM:
             opts["num_predict"] = max_tokens
         if lang != "en":
             opts["temperature"] = min(opts["temperature"], 0.3)      # fewer invented or repeated words in Hindi
-        user_msg = self.turn_note(lang, memory_context) + "\n" + text
+        # The note goes AFTER the words: placed before them, qwen3:4b repeated the question back (tested 8 Dec).
+        user_msg = text + "\n\n" + self.turn_note(lang, memory_context)
         messages = [{"role": "system", "content": self.system_prompt(stable_context)}, *self.history,
                     {"role": "user", "content": user_msg}]
         reply = []

@@ -130,11 +130,14 @@ def main():
     ap.add_argument("--rounds", type=int, default=2)
     ap.add_argument("--gap", type=float, default=4.0, help="seconds between questions (a follow-up)")
     ap.add_argument("--out", default="")
+    ap.add_argument("--model", default="", help='brain to test: "fast", "smart" or an Ollama model name')
     ap.add_argument("--cold", action="store_true", help="unload Ollama models first and time the first question")
     args = ap.parse_args()
     if not args.dev_data:
         print("using a copy of the app's data in", use_app_data())
     cfg = load_config()
+    if args.model:
+        cfg["llm"]["local_model"] = args.model
     lines = []
     log = lambda m: (lines.append(m), print(m, flush=True))
     if args.cold:
