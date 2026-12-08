@@ -65,6 +65,12 @@ class Assistant:
         """Load everything. Slow (a few seconds): call from a background thread in the UI."""
         cfg = self.cfg
         try:
+            from modules import paths as _p
+            build = (_p.project_root() / "BUILD_COMMIT")
+            self.log(f"KAEL build {build.read_text().strip() if build.exists() else 'dev (not packaged)'}")
+        except Exception:
+            pass
+        try:
             self.mic_name = check_microphone()
             self.log(f"Microphone: {self.mic_name}")
             self.recorder = Recorder(cfg)
