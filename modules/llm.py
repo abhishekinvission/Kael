@@ -75,7 +75,7 @@ def ram_gb() -> float:
 
 def resolve_model(l: dict) -> str:
     """'auto' picks the smart model on Macs with enough RAM, else the fast one."""
-    choice = l.get("local_model", "auto")
+    choice = l.get("local_model", "fast")
     models = {"fast": "qwen3:4b-q4_K_M", "smart": "qwen3:8b-q4_K_M"} | (l.get("models") or {})
     if choice == "auto":
         choice = "smart" if ram_gb() >= float(l.get("auto_smart_min_ram_gb", 17)) else "fast"
