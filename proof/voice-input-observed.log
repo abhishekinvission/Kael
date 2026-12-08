@@ -1,0 +1,8 @@
+ 133.2 state {"state":"listening"}
+ 138.4 answer {"q":"adrak chai","lang":"en","path":"extractive","via":"voice","hits":[{"url":"menu.html#chai","score":2.148,"coverage":1},{"url":"index.html#story","score":1.053,"coverage":0.48},{"url":"faq.html#hi-payment","score":0.839,"coverage":0.53},{"url
+ 144.3 state {"state":"listening"}
+ 146.4 answer {"q":"Masala chai","lang":"en","path":"extractive","via":"voice","hits":[{"url":"menu.html#chai","score":3.134,"coverage":1},{"url":"index.html#story","score":1.053,"coverage":0.48},{"url":"faq.html#hi-payment","score":0.839,"coverage":0.53},{"ur
+ 148.8 state {"state":"listening"}
+ 151.4 answer {"q":"mineral water","lang":"en","path":"extractive","via":"voice","hits":[{"url":"faq.html#pets","score":1.929,"coverage":0.38}],"tFirst":4,"answer":"Sorry, that isn't on this site.","tDone":4,"tSpeechScheduled":5,"tSpeechEnd":5}
+ 160.0 state {"state":"listening"}
+ 162.4 answer {"q":"filter coffee","lang":"en","path":"extractive","via":"voice","hits":[{"url":"menu.html#chai","score":2.562,"coverage":1},{"url":"index.html#what-we-do","score":2.318,"coverage":1}],"tFirst":13,"answer":"South Indian Filter Coffee: ₹50","t

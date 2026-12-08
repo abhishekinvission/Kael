@@ -1,0 +1,6 @@
+node_modules/
+proof/*.webm
+proof/*.mp4
+proof/*.wav
+proof/video-tmp/
+.DS_Store

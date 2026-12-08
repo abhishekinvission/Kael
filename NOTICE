@@ -1,0 +1,43 @@
+KAEL for websites
+Copyright 2026 the KAEL authors. Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This widget uses, or downloads at runtime, the third-party components below. Each keeps its own
+licence. Licences were checked on 4 and 8 December 2026 from each project's package.json, LICENSE file
+or Hugging Face model card. This is not legal advice.
+
+Shipped in kael-widget.js and kael/ (bundled by the build)
+-----------------------------------------------------------
+- WebLLM (@mlc-ai/web-llm 0.2.89), MLC AI - Apache-2.0
+  https://github.com/mlc-ai/web-llm
+- kokoro-js 1.2.1, hexgrad / Xenova - Apache-2.0
+  https://github.com/hexgrad/kokoro/tree/main/kokoro.js
+- Transformers.js (@huggingface/transformers 3.8.1), Hugging Face - Apache-2.0
+  https://github.com/huggingface/transformers.js
+- ONNX Runtime Web (onnxruntime-web), Microsoft - MIT
+  https://github.com/microsoft/onnxruntime
+- misaki English lexicon (us_gold.json, us_silver.json), hexgrad - Apache-2.0
+  https://github.com/hexgrad/misaki  (licence copied to kael/lexicon-en-us.LICENSE.txt and vendor/misaki/LICENSE)
+  Merged into kael/lexicon-en-us.json by tools/build-lexicon.mjs.
+
+Downloaded by the visitor's browser at runtime (not in this repository)
+-----------------------------------------------------------------------
+- Qwen3-1.7B and Qwen3-0.6B, Alibaba Qwen team - Apache-2.0
+  https://huggingface.co/Qwen/Qwen3-1.7B , https://huggingface.co/Qwen/Qwen3-0.6B
+- MLC builds of Qwen3 (mlc-ai/Qwen3-1.7B-q4f16_1-MLC, mlc-ai/Qwen3-0.6B-q4f16_1-MLC) and their
+  WebGPU kernels (mlc-ai/binary-mlc-llm-libs) - no licence stated on the model repos. They are quantized
+  conversions of the Apache-2.0 Qwen3 weights; the base licence is assumed to carry over (not confirmed by MLC).
+- Kokoro-82M (hexgrad/Kokoro-82M, ONNX: onnx-community/Kokoro-82M-v1.0-ONNX), voice am_michael - Apache-2.0
+
+phonemizer and eSpeak NG (GPL-3.0) - NOT shipped
+------------------------------------------------
+kokoro-js depends on the npm package "phonemizer" 1.2.1. Its package.json declares Apache-2.0, but it is a
+build of eSpeak NG, which is licensed GPL-3.0-or-later upstream. To keep GPL code out of the widget, the build
+(tools/build.mjs) replaces "phonemizer" with src/phonemizer-stub.js, and KAEL's own src/g2p.js produces the
+phonemes from the misaki lexicon instead. "phonemizer" is still installed in node_modules by `npm install`
+(as a dependency of kokoro-js) but is never bundled or sent to browsers.
+
+Build and test tools (not shipped)
+----------------------------------
+- esbuild - MIT
+- Playwright - Apache-2.0
+- node-html-parser - MIT

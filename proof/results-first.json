@@ -1,0 +1,451 @@
+{
+  "phase": "first",
+  "chrome": "158.0.8127.108",
+  "startedAt": "2026-12-08T12:08:26.530Z",
+  "profile": "<temporary browser profile>",
+  "env": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "webgpu": true,
+    "gpu": "apple metal-3",
+    "shaderF16": true,
+    "deviceMemoryGB": 16,
+    "storage": {
+      "quota": 10737418240,
+      "usage": 0,
+      "usageDetails": {}
+    }
+  },
+  "storageBeforeMB": 0,
+  "beforeDownload": {
+    "q": "How much is masala chai?",
+    "lang": "en",
+    "path": "extractive",
+    "via": "text",
+    "hits": [
+      {
+        "url": "menu.html#chai",
+        "score": 4.929,
+        "coverage": 0.88
+      },
+      {
+        "url": "index.html#story",
+        "score": 1.053,
+        "coverage": 0.19
+      },
+      {
+        "url": "faq.html#hi-payment",
+        "score": 0.839,
+        "coverage": 0.22
+      },
+      {
+        "url": "faq.html#wifi",
+        "score": 0.806,
+        "coverage": 0.15
+      }
+    ],
+    "tFirst": 3,
+    "voice": "none (voice not downloaded yet)",
+    "answer": "Masala Chai (regular glass): ₹40",
+    "tDone": 4,
+    "source": "http://127.0.0.1:8787/demo-site/menu.html#chai",
+    "tSpeechScheduled": 5,
+    "tSpeechEnd": 5
+  },
+  "ready": {
+    "tts": {
+      "what": "tts",
+      "type": "ready",
+      "device": "webgpu",
+      "dtype": "fp32",
+      "ms": 142758.20000001788
+    },
+    "llm": {
+      "what": "llm",
+      "model": "Qwen3-1.7B-q4f16_1-MLC",
+      "ms": 148852
+    }
+  },
+  "firstLoadSeconds": 148.9,
+  "storageAfterMB": 1251,
+  "answers": {
+    "a": {
+      "q": "What time do you open on Sunday?",
+      "lang": "en",
+      "path": "llm",
+      "via": "text",
+      "hits": [
+        {
+          "url": "visit.html#hours",
+          "score": 3.064,
+          "coverage": 0.55
+        },
+        {
+          "url": "index.html#what-we-do",
+          "score": 1.668,
+          "coverage": 0.27
+        },
+        {
+          "url": "faq.html#wifi",
+          "score": 0.607,
+          "coverage": 0.11
+        },
+        {
+          "url": "faq.html#pets",
+          "score": 0.603,
+          "coverage": 0.11
+        }
+      ],
+      "model": "Qwen3-1.7B-q4f16_1-MLC",
+      "tFirst": 2064,
+      "voice": "kokoro am_michael",
+      "usage": {
+        "completion_tokens": 17,
+        "prompt_tokens": 1002,
+        "total_tokens": 1019,
+        "extra": {
+          "e2e_latency_s": 2.496,
+          "prefill_tokens_per_s": 487.0461284249789,
+          "decode_tokens_per_s": 36.8918607291696,
+          "time_to_first_token_s": 2.0572999999821184,
+          "time_per_output_token_s": 0.027106250002980236
+        }
+      },
+      "answer": "Sunday: 9:00 am to 9:00 pm.",
+      "tDone": 2501,
+      "source": "http://127.0.0.1:8787/demo-site/visit.html#hours",
+      "ttsMs": 5361,
+      "tSpeechScheduled": 7841,
+      "tSpeechEnd": 11761,
+      "screenshot": "answer-first-a.png"
+    },
+    "b": {
+      "q": "How much is masala chai?",
+      "lang": "en",
+      "path": "llm",
+      "via": "text",
+      "hits": [
+        {
+          "url": "menu.html#chai",
+          "score": 4.929,
+          "coverage": 0.88
+        },
+        {
+          "url": "index.html#story",
+          "score": 1.053,
+          "coverage": 0.19
+        },
+        {
+          "url": "faq.html#hi-payment",
+          "score": 0.839,
+          "coverage": 0.22
+        },
+        {
+          "url": "faq.html#wifi",
+          "score": 0.806,
+          "coverage": 0.15
+        }
+      ],
+      "model": "Qwen3-1.7B-q4f16_1-MLC",
+      "tFirst": 1928,
+      "voice": "kokoro am_michael",
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1181,
+        "total_tokens": 1194,
+        "extra": {
+          "e2e_latency_s": 2.271,
+          "prefill_tokens_per_s": 614.3682047604358,
+          "decode_tokens_per_s": 34.64203233196743,
+          "time_to_first_token_s": 1.9222999999821186,
+          "time_per_output_token_s": 0.02886666666716337
+        }
+      },
+      "answer": "Masala Chai (regular glass): ₹40.",
+      "tDone": 2277,
+      "source": "http://127.0.0.1:8787/demo-site/menu.html#chai",
+      "ttsMs": 702,
+      "tSpeechScheduled": 2949,
+      "tSpeechEnd": 6819,
+      "screenshot": "answer-first-b.png"
+    },
+    "c": {
+      "q": "aapka cafe kahan hai?",
+      "lang": "hinglish",
+      "path": "llm",
+      "via": "text",
+      "hits": [
+        {
+          "url": "visit.html#hours",
+          "score": 2.467,
+          "coverage": 0.79
+        },
+        {
+          "url": "index.html#story",
+          "score": 1.26,
+          "coverage": 0.23
+        },
+        {
+          "url": "faq.html#wifi",
+          "score": 0.958,
+          "coverage": 0.23
+        },
+        {
+          "url": "faq.html#hi-payment",
+          "score": 0.839,
+          "coverage": 0.28
+        }
+      ],
+      "model": "Qwen3-1.7B-q4f16_1-MLC",
+      "tFirst": 1808,
+      "voice": "none (no male hi-IN voice in this browser: text only)",
+      "usage": {
+        "completion_tokens": 85,
+        "prompt_tokens": 1145,
+        "total_tokens": 1230,
+        "extra": {
+          "e2e_latency_s": 4.138,
+          "prefill_tokens_per_s": 633.752144788104,
+          "decode_tokens_per_s": 36.606092298886345,
+          "time_to_first_token_s": 1.8067000000178814,
+          "time_per_output_token_s": 0.0273178571434248
+        }
+      },
+      "answer": "मैं चाय कॉर्नर कहाँ है? चाय कॉर्नर, दुकान नंबर 14, बनयान स्ट्रीट, इंदिरानगर, बेंगलुरु.",
+      "tDone": 4139,
+      "source": "http://127.0.0.1:8787/demo-site/faq.html#hi-location",
+      "tSpeechScheduled": 4142,
+      "tSpeechEnd": 4142,
+      "screenshot": "answer-first-c.png"
+    },
+    "d": {
+      "q": "क्या कैफे में वाईफाई है?",
+      "lang": "hi",
+      "path": "llm",
+      "via": "text",
+      "hits": [
+        {
+          "url": "faq.html#pets",
+          "score": 3.872,
+          "coverage": 1
+        },
+        {
+          "url": "faq.html#hi-payment",
+          "score": 1.72,
+          "coverage": 0.41
+        },
+        {
+          "url": "faq.html#wifi",
+          "score": 1.144,
+          "coverage": 0.35
+        }
+      ],
+      "model": "Qwen3-1.7B-q4f16_1-MLC",
+      "tFirst": 1364,
+      "voice": "none (no male hi-IN voice in this browser: text only)",
+      "usage": {
+        "completion_tokens": 38,
+        "prompt_tokens": 1020,
+        "total_tokens": 1058,
+        "extra": {
+          "e2e_latency_s": 2.318,
+          "prefill_tokens_per_s": 748.7887241292954,
+          "decode_tokens_per_s": 39.004849246871956,
+          "time_to_first_token_s": 1.3621999999880792,
+          "time_per_output_token_s": 0.025637837840898625
+        }
+      },
+      "answer": "हाँ, सभी ग्राहकों के लिए वाईफाई मुफ्त है।",
+      "tDone": 2319,
+      "source": "http://127.0.0.1:8787/demo-site/faq.html#hi-wifi",
+      "tSpeechScheduled": 2320,
+      "tSpeechEnd": 2320,
+      "screenshot": "answer-first-d.png"
+    },
+    "e": {
+      "q": "Who won the cricket world cup?",
+      "lang": "en",
+      "path": "guard",
+      "via": "text",
+      "hits": [
+        {
+          "url": "faq.html#wifi",
+          "score": 1.255,
+          "coverage": 0.09
+        },
+        {
+          "url": "index.html#story",
+          "score": 0.781,
+          "coverage": 0.09
+        },
+        {
+          "url": "menu.html#chai",
+          "score": 0.667,
+          "coverage": 0.09
+        }
+      ],
+      "tFirst": 0,
+      "voice": "kokoro am_michael",
+      "answer": "Sorry, that isn't on this site.",
+      "tDone": 1,
+      "ttsMs": 480,
+      "tSpeechScheduled": 482,
+      "tSpeechEnd": 3027,
+      "screenshot": "answer-first-e.png"
+    }
+  },
+  "extraNoGuard": {
+    "q": "Who won the cricket world cup?",
+    "lang": "en",
+    "path": "llm",
+    "via": "text",
+    "hits": [
+      {
+        "url": "faq.html#wifi",
+        "score": 1.255,
+        "coverage": 0.09
+      },
+      {
+        "url": "index.html#story",
+        "score": 0.781,
+        "coverage": 0.09
+      },
+      {
+        "url": "menu.html#chai",
+        "score": 0.667,
+        "coverage": 0.09
+      }
+    ],
+    "model": "Qwen3-1.7B-q4f16_1-MLC",
+    "tFirst": 1103,
+    "voice": "kokoro am_michael",
+    "usage": {
+      "completion_tokens": 12,
+      "prompt_tokens": 811,
+      "total_tokens": 823,
+      "extra": {
+        "e2e_latency_s": 1.384,
+        "prefill_tokens_per_s": 736.4693061994468,
+        "decode_tokens_per_s": 39.104159263061625,
+        "time_to_first_token_s": 1.1012000000178814,
+        "time_per_output_token_s": 0.025572727271101693
+      }
+    },
+    "answer": "The cricket world cup was won by the Indian team.",
+    "tDone": 1386,
+    "source": "http://127.0.0.1:8787/demo-site/faq.html#delivery",
+    "ttsMs": 720,
+    "tSpeechScheduled": 2082,
+    "tSpeechEnd": 6277
+  },
+  "audioClips": [
+    {
+      "text": "Sunday: 9:00 am to 9:00 pm.",
+      "seconds": 3.9
+    },
+    {
+      "text": "Masala Chai (regular glass): ₹40.",
+      "seconds": 3.85
+    },
+    {
+      "text": "Sorry, that isn't on this site.",
+      "seconds": 2.52
+    },
+    {
+      "text": "The cricket world cup was won by the Indian team.",
+      "seconds": 4.17
+    }
+  ],
+  "audioFile": {
+    "file": "kael-speaking-answer-b.wav",
+    "text": "Masala Chai (regular glass): ₹40.",
+    "seconds": 3.85
+  },
+  "loadInfo": {
+    "indexMs": 34.900000005960464,
+    "tts": {
+      "device": "webgpu",
+      "dtype": "fp32",
+      "ms": 142758.20000001788
+    },
+    "llmMs": 148852
+  },
+  "memory": {
+    "usedJSHeapMB": 18.6,
+    "rssMBByProcessType": {
+      "browser": 350.7,
+      "gpu-process": 157.2,
+      "utility:NetworkService": 37,
+      "utility:StorageService": 21,
+      "renderer": 442.1,
+      "utility:AudioService": 28.9
+    },
+    "rssMBTotal": 1036.9
+  },
+  "network": {
+    "127.0.0.1:8787": {
+      "requests": 8,
+      "bytes": 21706451,
+      "files": {
+        "kael/ort/ort-wasm-simd-threaded.jsep.wasm": 20.6
+      }
+    },
+    "huggingface.co": {
+      "requests": 43,
+      "bytes": 47995,
+      "files": {}
+    },
+    "raw.githubusercontent.com": {
+      "requests": 1,
+      "bytes": 6593966,
+      "files": {
+        "v0_2_87/base/Qwen3-1.7B-q4f16_1_cs1k-webgpu.wasm": 6.3
+      }
+    },
+    "us.aws.cdn.hf.co": {
+      "requests": 33,
+      "bytes": 1306218130,
+      "files": {
+        "tokenizer.json": 10.9,
+        "params_shard_21.bin": 27,
+        "params_shard_14.bin": 27,
+        "params_shard_7.bin": 27,
+        "params_shard_22.bin": 27,
+        "params_shard_15.bin": 27,
+        "params_shard_8.bin": 27,
+        "params_shard_23.bin": 27,
+        "params_shard_16.bin": 27,
+        "params_shard_9.bin": 27,
+        "params_shard_24.bin": 27,
+        "params_shard_17.bin": 27,
+        "params_shard_10.bin": 27,
+        "params_shard_0.bin": 148.5,
+        "params_shard_25.bin": 27,
+        "params_shard_18.bin": 27,
+        "params_shard_11.bin": 27,
+        "params_shard_1.bin": 25.3,
+        "params_shard_26.bin": 27,
+        "params_shard_12.bin": 27,
+        "params_shard_19.bin": 27,
+        "params_shard_2.bin": 27,
+        "params_shard_27.bin": 27,
+        "params_shard_13.bin": 27,
+        "params_shard_20.bin": 27,
+        "params_shard_3.bin": 27,
+        "params_shard_28.bin": 27,
+        "params_shard_4.bin": 27,
+        "params_shard_29.bin": 20.3,
+        "model.onnx": 310.6,
+        "params_shard_5.bin": 27,
+        "params_shard_6.bin": 27
+      }
+    }
+  },
+  "networkTotalMB": 1272.7,
+  "storageEndMB": 1251.5,
+  "consoleLog": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "log: [kael-llm] reload start",
+    "log: [kael-llm] reload done 148851 ms",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

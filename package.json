@@ -1,0 +1,21 @@
+{
+  "name": "kael-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "KAEL website voice assistant: answers only from a site's own pages, fully in the browser.",
+  "scripts": {
+    "index": "node tools/build-index.mjs demo-site demo-site/kael-index.json",
+    "build": "node tools/build.mjs",
+    "serve": "node tools/serve.mjs"
+  },
+  "dependencies": {
+    "@mlc-ai/web-llm": "^0.2.89",
+    "kokoro-js": "^1.2.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "node-html-parser": "^9.0.10",
+    "playwright": "^1.65.2"
+  }
+}

@@ -1,0 +1,2 @@
+{"label":"page loaded, models not loaded","footprintMB":{"browser":64,"gpu-process":185,"utility:NetworkService":8.5,"utility:StorageService":5.9,"renderer":77},"totalMB":340.4}
+{"label":"both models loaded, after one spoken answer","footprintMB":{"browser":66,"gpu-process":2807,"utility:NetworkService":9,"utility:StorageService":5.9,"renderer":1546,"utility:AudioService":11},"totalMB":4444.9}

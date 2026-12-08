@@ -1,0 +1,201 @@
+{
+  "phase": "nogpu",
+  "chrome": "158.0.8127.108",
+  "startedAt": "2026-12-08T12:51:28.884Z",
+  "profile": "<temporary browser profile>",
+  "env": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "webgpu": false,
+    "gpu": null,
+    "shaderF16": null,
+    "deviceMemoryGB": 16,
+    "storage": {
+      "quota": 10737418240,
+      "usage": 0,
+      "usageDetails": {}
+    }
+  },
+  "storageBeforeMB": 0,
+  "ready": {
+    "what": "tts",
+    "type": "ready",
+    "device": "wasm",
+    "dtype": "q8",
+    "ms": 18427.19999998808
+  },
+  "voiceLoadSeconds": 18.5,
+  "answers": {
+    "f": {
+      "q": "What time do you open on Sunday?",
+      "lang": "en",
+      "path": "extractive",
+      "via": "text",
+      "hits": [
+        {
+          "url": "visit.html#hours",
+          "score": 3.064,
+          "coverage": 0.55
+        },
+        {
+          "url": "index.html#what-we-do",
+          "score": 1.668,
+          "coverage": 0.27
+        },
+        {
+          "url": "faq.html#wifi",
+          "score": 0.607,
+          "coverage": 0.11
+        }
+      ],
+      "tFirst": 6,
+      "voice": "kokoro am_michael",
+      "answer": "Sunday: 9:00 am to 9:00 pm",
+      "tDone": 6,
+      "source": "http://127.0.0.1:8787/demo-site/visit.html#hours",
+      "ttsLog": [
+        {
+          "sentAt": 6,
+          "readyAt": 6014,
+          "synthMs": 6006,
+          "words": 6
+        }
+      ],
+      "tFirstAudio": 6035,
+      "ttsMs": 6006,
+      "tSpeechScheduled": 6016,
+      "tSpeechEnd": 9286,
+      "screenshot": "answer-nogpu-f.png"
+    },
+    "f_b": {
+      "q": "How much is masala chai?",
+      "lang": "en",
+      "path": "extractive",
+      "via": "text",
+      "hits": [
+        {
+          "url": "menu.html#chai",
+          "score": 4.929,
+          "coverage": 0.88
+        },
+        {
+          "url": "index.html#story",
+          "score": 1.053,
+          "coverage": 0.19
+        },
+        {
+          "url": "faq.html#wifi",
+          "score": 0.806,
+          "coverage": 0.15
+        }
+      ],
+      "tFirst": 1,
+      "voice": "kokoro am_michael",
+      "answer": "Masala Chai (regular glass): ₹40",
+      "tDone": 1,
+      "source": "http://127.0.0.1:8787/demo-site/menu.html#chai",
+      "ttsLog": [
+        {
+          "sentAt": 1,
+          "readyAt": 7100,
+          "synthMs": 7099,
+          "words": 5
+        }
+      ],
+      "tFirstAudio": 7120,
+      "ttsMs": 7099,
+      "tSpeechScheduled": 7100,
+      "tSpeechEnd": 10920
+    },
+    "f_e": {
+      "q": "Who won the cricket world cup?",
+      "lang": "en",
+      "path": "guard",
+      "via": "text",
+      "hits": [
+        {
+          "url": "faq.html#wifi",
+          "score": 1.255,
+          "coverage": 0.09
+        },
+        {
+          "url": "index.html#story",
+          "score": 0.781,
+          "coverage": 0.09
+        },
+        {
+          "url": "menu.html#chai",
+          "score": 0.667,
+          "coverage": 0.09
+        }
+      ],
+      "tFirst": 0,
+      "voice": "kokoro am_michael",
+      "answer": "Sorry, that isn't on this site.",
+      "tDone": 0,
+      "ttsLog": [
+        {
+          "sentAt": 0,
+          "readyAt": 4319,
+          "synthMs": 4318,
+          "words": 6
+        }
+      ],
+      "tFirstAudio": 4339,
+      "ttsMs": 4318,
+      "tSpeechScheduled": 4319,
+      "tSpeechEnd": 6739
+    }
+  },
+  "loadInfo": {
+    "indexMs": 52.80000001192093,
+    "tts": {
+      "device": "wasm",
+      "dtype": "q8",
+      "ms": 18427.19999998808
+    }
+  },
+  "memory": {
+    "usedJSHeapMB": 5.7,
+    "rssMBByProcessType": {
+      "browser": 151.7,
+      "gpu-process": 168.3,
+      "utility:NetworkService": 46,
+      "utility:StorageService": 28,
+      "renderer": 438.7,
+      "utility:AudioService": 42.8
+    },
+    "rssMBTotal": 875.5
+  },
+  "network": {
+    "127.0.0.1:8787": {
+      "requests": 8,
+      "bytes": 27040988,
+      "files": {
+        "ort/ort-wasm-simd-threaded.jsep.wasm": 20.6,
+        "kael/lexicon-en-us.json": 5.1
+      }
+    },
+    "huggingface.co": {
+      "requests": 8,
+      "bytes": 6823,
+      "files": {}
+    },
+    "us.aws.cdn.hf.co": {
+      "requests": 2,
+      "bytes": 92935954,
+      "files": {
+        "model_quantized.onnx": 88.1
+      }
+    }
+  },
+  "networkTotalMB": 114.4,
+  "storageEndMB": 88.6,
+  "consoleLog": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "info: WebGPU is experimental on this platform. See https://github.com/gpuweb/gpuweb/wiki/Implementation-Status#implementation-status",
+    "warning: Failed to create WebGPU Context Provider",
+    "info: WebGPU is experimental on this platform. See https://github.com/gpuweb/gpuweb/wiki/Implementation-Status#implementation-status",
+    "warning: Failed to create WebGPU Context Provider",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

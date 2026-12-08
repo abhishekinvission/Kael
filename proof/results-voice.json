@@ -1,0 +1,63 @@
+{
+  "phase": "voice",
+  "chrome": "158.0.8127.108",
+  "startedAt": "2026-12-08T12:14:41.822Z",
+  "profile": "<temporary browser profile>",
+  "env": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "webgpu": true,
+    "gpu": "apple metal-3",
+    "shaderF16": true,
+    "deviceMemoryGB": 16,
+    "storage": {
+      "quota": 12142088192,
+      "usage": 1404669952,
+      "usageDetails": {
+        "caches": 1404669952
+      }
+    }
+  },
+  "storageBeforeMB": 1339.6,
+  "voice": {
+    "timeout": true
+  },
+  "voiceInfo": "browser service (downloadable on-device)",
+  "loadInfo": {
+    "indexMs": 63.5,
+    "tts": {
+      "device": "webgpu",
+      "dtype": "fp32",
+      "ms": 2008.4000000059605
+    },
+    "llmMs": 2392,
+    "speechRecognition": "browser service (downloadable on-device)"
+  },
+  "memory": {
+    "usedJSHeapMB": 3.8,
+    "rssMBByProcessType": {
+      "browser": 166.5,
+      "gpu-process": 76.3,
+      "utility:NetworkService": 41.7,
+      "utility:StorageService": 19.6,
+      "renderer": 203.4,
+      "utility:AudioService": 49.5
+    },
+    "rssMBTotal": 557
+  },
+  "network": {
+    "127.0.0.1:8787": {
+      "requests": 8,
+      "bytes": 21706958,
+      "files": {
+        "ort/ort-wasm-simd-threaded.jsep.wasm": 20.6
+      }
+    }
+  },
+  "networkTotalMB": 20.7,
+  "storageEndMB": 1339.6,
+  "consoleLog": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "log: [kael-llm] reload start",
+    "log: [kael-llm] reload done 2391 ms"
+  ]
+}

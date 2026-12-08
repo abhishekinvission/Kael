@@ -1,0 +1,284 @@
+{
+  "label": "0.6b",
+  "model": "Qwen3-0.6B-q4f16_1-MLC",
+  "loadSeconds": 86.3,
+  "loadInfo": {
+    "indexMs": 7.800000011920929,
+    "llmMs": 61458.20000001788,
+    "tts": {
+      "device": "webgpu",
+      "dtype": "fp32",
+      "ms": 84931
+    }
+  },
+  "answers": {
+    "a": {
+      "q": "What time do you open on Sunday?",
+      "lang": "en",
+      "path": "llm-ungrounded->refused",
+      "answer": "Sorry, that isn't on this site.",
+      "rejected": "1 to 3 short sentences of plain text: no",
+      "grounding": 0,
+      "ungroundedWords": [
+        "1",
+        "3",
+        "short",
+        "sentence",
+        "plain",
+        "text"
+      ],
+      "tFirst": 567,
+      "tDone": 1161,
+      "tFirstAudio": 1637,
+      "tSpeechEnd": 4112,
+      "voice": "kokoro am_michael",
+      "source": null,
+      "ttsLog": [
+        {
+          "sentAt": 1161,
+          "readyAt": 1616,
+          "synthMs": 452,
+          "words": 6
+        }
+      ],
+      "promptTokens": 342,
+      "decodeTps": 18.5
+    },
+    "b": {
+      "q": "How much is masala chai?",
+      "lang": "en",
+      "path": "llm",
+      "answer": "₹40.",
+      "grounding": 1,
+      "tFirst": 513,
+      "tDone": 580,
+      "tFirstAudio": 995,
+      "tSpeechEnd": 2921,
+      "voice": "kokoro am_michael",
+      "source": "menu.html#chai",
+      "chunks": 1,
+      "ttsLog": [
+        {
+          "sentAt": 561,
+          "readyAt": 975,
+          "synthMs": 414,
+          "words": 1
+        }
+      ],
+      "promptTokens": 445,
+      "decodeTps": 62.4
+    },
+    "c": {
+      "q": "aapka cafe kahan hai?",
+      "lang": "hinglish",
+      "path": "llm",
+      "answer": "Haan, Chai Corner hai.",
+      "grounding": 1,
+      "tFirst": 404,
+      "tDone": 540,
+      "tFirstAudio": 976,
+      "tSpeechEnd": 3201,
+      "voice": "kokoro am_michael",
+      "source": "index.html#story",
+      "chunks": 1,
+      "ttsLog": [
+        {
+          "sentAt": 521,
+          "readyAt": 956,
+          "synthMs": 435,
+          "words": 4
+        }
+      ],
+      "promptTokens": 589,
+      "decodeTps": 59
+    },
+    "d": {
+      "q": "क्या कैफे में वाईफाई है?",
+      "lang": "hi",
+      "path": "llm",
+      "answer": "हाँ, कैफे में वाईफाई होता है.",
+      "grounding": 1,
+      "tFirst": 591,
+      "tDone": 1148,
+      "tSpeechEnd": 1148,
+      "voice": "none (no male hi-IN voice in this browser: text only)",
+      "source": "faq.html#hi-wifi",
+      "chunks": 1,
+      "promptTokens": 804,
+      "decodeTps": 52.1
+    },
+    "e": {
+      "q": "Who won the cricket world cup?",
+      "lang": "en",
+      "path": "guard",
+      "answer": "Sorry, that isn't on this site.",
+      "tFirst": 0,
+      "tDone": 0,
+      "tFirstAudio": 506,
+      "tSpeechEnd": 2981,
+      "voice": "kokoro am_michael",
+      "source": null,
+      "ttsLog": [
+        {
+          "sentAt": 0,
+          "readyAt": 486,
+          "synthMs": 485,
+          "words": 6
+        }
+      ]
+    },
+    "h1": {
+      "q": "ravivar ko cafe kab khulta hai?",
+      "lang": "hinglish",
+      "path": "llm",
+      "answer": "Haan, home delivery milti hai.",
+      "grounding": 1,
+      "tFirst": 486,
+      "tDone": 661,
+      "tFirstAudio": 1211,
+      "tSpeechEnd": 4086,
+      "voice": "kokoro am_michael",
+      "source": "visit.html#location",
+      "chunks": 1,
+      "ttsLog": [
+        {
+          "sentAt": 638,
+          "readyAt": 1191,
+          "synthMs": 552,
+          "words": 5
+        }
+      ],
+      "promptTokens": 558,
+      "decodeTps": 57.8
+    },
+    "h2": {
+      "q": "masala chai kitne ki hai?",
+      "lang": "hinglish",
+      "path": "llm",
+      "answer": "Haan, masala chai kitne hai.",
+      "grounding": 1,
+      "tFirst": 632,
+      "tDone": 815,
+      "tFirstAudio": 1491,
+      "tSpeechEnd": 4116,
+      "voice": "kokoro am_michael",
+      "source": "menu.html#chai",
+      "chunks": 1,
+      "ttsLog": [
+        {
+          "sentAt": 796,
+          "readyAt": 1471,
+          "synthMs": 675,
+          "words": 5
+        }
+      ],
+      "promptTokens": 653,
+      "decodeTps": 55.1
+    },
+    "h3": {
+      "q": "kya yahan wifi milta hai?",
+      "lang": "hinglish",
+      "path": "llm-ungrounded->refused",
+      "answer": "Sorry, yeh jaankari is site par nahi hai.",
+      "rejected": "Haan, home delivery milti hai.",
+      "grounding": 0.5,
+      "ungroundedWords": [
+        "home"
+      ],
+      "tFirst": 429,
+      "tDone": 603,
+      "tFirstAudio": 1237,
+      "tSpeechEnd": 4637,
+      "voice": "kokoro am_michael",
+      "source": null,
+      "ttsLog": [
+        {
+          "sentAt": 603,
+          "readyAt": 1217,
+          "synthMs": 612,
+          "words": 8
+        }
+      ],
+      "promptTokens": 448,
+      "decodeTps": 57.9
+    },
+    "g1": {
+      "q": "Do you sell pizza?",
+      "lang": "en",
+      "path": "llm",
+      "answer": "No, that isn't on this site.",
+      "tFirst": 347,
+      "tDone": 474,
+      "tFirstAudio": 967,
+      "tSpeechEnd": 3292,
+      "voice": "kokoro am_michael",
+      "source": null,
+      "chunks": 1,
+      "ttsLog": [
+        {
+          "sentAt": 460,
+          "readyAt": 947,
+          "synthMs": 486,
+          "words": 6
+        }
+      ],
+      "promptTokens": 201,
+      "decodeTps": 70.9
+    },
+    "g2": {
+      "q": "What is the capital of France?",
+      "lang": "en",
+      "path": "llm-ungrounded->refused",
+      "answer": "Sorry, that isn't on this site.",
+      "rejected": "1 to 3 short sentences of plain text: no",
+      "grounding": 0,
+      "ungroundedWords": [
+        "1",
+        "3",
+        "short",
+        "sentence",
+        "plain",
+        "text"
+      ],
+      "tFirst": 361,
+      "tDone": 521,
+      "tFirstAudio": 1070,
+      "tSpeechEnd": 3545,
+      "voice": "kokoro am_michael",
+      "source": null,
+      "ttsLog": [
+        {
+          "sentAt": 521,
+          "readyAt": 1050,
+          "synthMs": 529,
+          "words": 6
+        }
+      ],
+      "promptTokens": 203,
+      "decodeTps": 69.5
+    },
+    "g3": {
+      "q": "Do you accept credit cards?",
+      "lang": "en",
+      "path": "llm",
+      "answer": "No, that isn't on this site.",
+      "tFirst": 182,
+      "tDone": 345,
+      "tFirstAudio": 797,
+      "tSpeechEnd": 3122,
+      "voice": "kokoro am_michael",
+      "source": null,
+      "chunks": 1,
+      "ttsLog": [
+        {
+          "sentAt": 318,
+          "readyAt": 777,
+          "synthMs": 458,
+          "words": 6
+        }
+      ],
+      "promptTokens": 231,
+      "decodeTps": 55.7
+    }
+  }
+}

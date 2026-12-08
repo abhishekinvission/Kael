@@ -1,0 +1,295 @@
+{
+  "phase": "second",
+  "chrome": "158.0.8127.108",
+  "startedAt": "2026-12-08T12:11:58.474Z",
+  "profile": "<temporary browser profile>",
+  "env": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "webgpu": true,
+    "gpu": "apple metal-3",
+    "shaderF16": true,
+    "deviceMemoryGB": 16,
+    "storage": {
+      "quota": 12049725696,
+      "usage": 1312307456,
+      "usageDetails": {
+        "caches": 1312307456
+      }
+    }
+  },
+  "storageBeforeMB": 1251.5,
+  "ready": {
+    "tts": {
+      "what": "tts",
+      "type": "ready",
+      "device": "webgpu",
+      "dtype": "fp32",
+      "ms": 2283.600000023842
+    },
+    "llm": {
+      "what": "llm",
+      "model": "Qwen3-1.7B-q4f16_1-MLC",
+      "ms": 2665.0999999940395
+    }
+  },
+  "secondLoadSecondsFromNavigation": 3,
+  "answers": {
+    "a": {
+      "q": "What time do you open on Sunday?",
+      "lang": "en",
+      "path": "llm",
+      "via": "text",
+      "hits": [
+        {
+          "url": "visit.html#hours",
+          "score": 3.064,
+          "coverage": 0.55
+        },
+        {
+          "url": "index.html#what-we-do",
+          "score": 1.668,
+          "coverage": 0.27
+        },
+        {
+          "url": "faq.html#wifi",
+          "score": 0.607,
+          "coverage": 0.11
+        },
+        {
+          "url": "faq.html#pets",
+          "score": 0.603,
+          "coverage": 0.11
+        }
+      ],
+      "model": "Qwen3-1.7B-q4f16_1-MLC",
+      "tFirst": 1942,
+      "voice": "kokoro am_michael",
+      "usage": {
+        "completion_tokens": 17,
+        "prompt_tokens": 1039,
+        "total_tokens": 1056,
+        "extra": {
+          "e2e_latency_s": 2.405,
+          "prefill_tokens_per_s": 543.6375052357057,
+          "decode_tokens_per_s": 33.29171868538999,
+          "time_to_first_token_s": 1.911199999988079,
+          "time_per_output_token_s": 0.03003749999962748
+        }
+      },
+      "answer": "Sunday: 9:00 am to 9:00 pm.",
+      "tDone": 2429,
+      "source": "http://127.0.0.1:8787/demo-site/visit.html#hours",
+      "ttsMs": 890,
+      "tSpeechScheduled": 3287,
+      "tSpeechEnd": 7207
+    },
+    "b": {
+      "q": "How much is masala chai?",
+      "lang": "en",
+      "path": "llm",
+      "via": "text",
+      "hits": [
+        {
+          "url": "menu.html#chai",
+          "score": 4.929,
+          "coverage": 0.88
+        },
+        {
+          "url": "index.html#story",
+          "score": 1.053,
+          "coverage": 0.19
+        },
+        {
+          "url": "faq.html#hi-payment",
+          "score": 0.839,
+          "coverage": 0.22
+        },
+        {
+          "url": "faq.html#wifi",
+          "score": 0.806,
+          "coverage": 0.15
+        }
+      ],
+      "model": "Qwen3-1.7B-q4f16_1-MLC",
+      "tFirst": 2014,
+      "voice": "kokoro am_michael",
+      "usage": {
+        "completion_tokens": 13,
+        "prompt_tokens": 1218,
+        "total_tokens": 1231,
+        "extra": {
+          "e2e_latency_s": 2.392,
+          "prefill_tokens_per_s": 605.5483742648854,
+          "decode_tokens_per_s": 31.88944990850445,
+          "time_to_first_token_s": 2.0114000000059606,
+          "time_per_output_token_s": 0.03135833333184323
+        }
+      },
+      "answer": "Masala Chai (regular glass): ₹40.",
+      "tDone": 2394,
+      "source": "http://127.0.0.1:8787/demo-site/menu.html#chai",
+      "ttsMs": 726,
+      "tSpeechScheduled": 3090,
+      "tSpeechEnd": 6960
+    },
+    "c": {
+      "q": "aapka cafe kahan hai?",
+      "lang": "hinglish",
+      "path": "llm",
+      "via": "text",
+      "hits": [
+        {
+          "url": "visit.html#hours",
+          "score": 2.467,
+          "coverage": 0.79
+        },
+        {
+          "url": "index.html#story",
+          "score": 1.26,
+          "coverage": 0.23
+        },
+        {
+          "url": "faq.html#wifi",
+          "score": 0.958,
+          "coverage": 0.23
+        },
+        {
+          "url": "faq.html#hi-payment",
+          "score": 0.839,
+          "coverage": 0.28
+        }
+      ],
+      "model": "Qwen3-1.7B-q4f16_1-MLC",
+      "tFirst": 1771,
+      "voice": "none (no male hi-IN voice in this browser: text only)",
+      "usage": {
+        "completion_tokens": 54,
+        "prompt_tokens": 1213,
+        "total_tokens": 1267,
+        "extra": {
+          "e2e_latency_s": 3.372,
+          "prefill_tokens_per_s": 686.1635931620208,
+          "decode_tokens_per_s": 33.2288401241501,
+          "time_to_first_token_s": 1.767800000011921,
+          "time_per_output_token_s": 0.03009433962376612
+        }
+      },
+      "answer": "Chai Corner, दुकान नंबर 14, बनयान स्ट्रीट, इंदिरानगर, बेंगलुरु.",
+      "tDone": 3376,
+      "source": "http://127.0.0.1:8787/demo-site/faq.html#hi-location",
+      "tSpeechScheduled": 3376,
+      "tSpeechEnd": 3376
+    },
+    "d": {
+      "q": "क्या कैफे में वाईफाई है?",
+      "lang": "hi",
+      "path": "llm",
+      "via": "text",
+      "hits": [
+        {
+          "url": "faq.html#pets",
+          "score": 3.872,
+          "coverage": 1
+        },
+        {
+          "url": "faq.html#hi-payment",
+          "score": 1.72,
+          "coverage": 0.41
+        },
+        {
+          "url": "faq.html#wifi",
+          "score": 1.144,
+          "coverage": 0.35
+        }
+      ],
+      "model": "Qwen3-1.7B-q4f16_1-MLC",
+      "tFirst": 1575,
+      "voice": "none (no male hi-IN voice in this browser: text only)",
+      "usage": {
+        "completion_tokens": 129,
+        "prompt_tokens": 1057,
+        "total_tokens": 1186,
+        "extra": {
+          "e2e_latency_s": 5.262,
+          "prefill_tokens_per_s": 671.4095153350671,
+          "decode_tokens_per_s": 34.94117326294926,
+          "time_to_first_token_s": 1.574300000011921,
+          "time_per_output_token_s": 0.02861953124683351
+        }
+      },
+      "answer": "मैं बता सकता हूँ। कैफे में वाईफाई है। हम यूपीआई, डेबिट कार्ड, क्रेडिट कार्ड और नकद लेते हैं। वाईफाई का पासवर्ड आपके लिए बताया जाता है।",
+      "tDone": 5264,
+      "source": "http://127.0.0.1:8787/demo-site/faq.html#hi-payment",
+      "tSpeechScheduled": 5264,
+      "tSpeechEnd": 5264
+    },
+    "e": {
+      "q": "Who won the cricket world cup?",
+      "lang": "en",
+      "path": "guard",
+      "via": "text",
+      "hits": [
+        {
+          "url": "faq.html#wifi",
+          "score": 1.255,
+          "coverage": 0.09
+        },
+        {
+          "url": "index.html#story",
+          "score": 0.781,
+          "coverage": 0.09
+        },
+        {
+          "url": "menu.html#chai",
+          "score": 0.667,
+          "coverage": 0.09
+        }
+      ],
+      "tFirst": 1,
+      "voice": "kokoro am_michael",
+      "answer": "Sorry, that isn't on this site.",
+      "tDone": 1,
+      "ttsMs": 544,
+      "tSpeechScheduled": 545,
+      "tSpeechEnd": 3090
+    }
+  },
+  "loadInfo": {
+    "indexMs": 44.19999998807907,
+    "tts": {
+      "device": "webgpu",
+      "dtype": "fp32",
+      "ms": 2283.600000023842
+    },
+    "llmMs": 2665.0999999940395
+  },
+  "memory": {
+    "usedJSHeapMB": 18.9,
+    "rssMBByProcessType": {
+      "browser": 191.9,
+      "gpu-process": 163.5,
+      "utility:NetworkService": 28,
+      "utility:StorageService": 14.1,
+      "renderer": 319.2,
+      "utility:AudioService": 50.1
+    },
+    "rssMBTotal": 766.8
+  },
+  "network": {
+    "127.0.0.1:8787": {
+      "requests": 8,
+      "bytes": 21706788,
+      "files": {
+        "ort/ort-wasm-simd-threaded.jsep.wasm": 20.6
+      }
+    }
+  },
+  "networkTotalMB": 20.7,
+  "storageEndMB": 1251.5,
+  "consoleLog": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "log: [kael-llm] reload start",
+    "log: [kael-llm] reload done 2664 ms",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}
