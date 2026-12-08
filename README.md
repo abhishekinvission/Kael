@@ -115,6 +115,12 @@ free only, male voices only, no personal data or model files in git) and how to 
 Audio is never written to disk unless you turn on debug recordings. There's no telemetry. Memory, logs and
 settings stay in `~/Library/Application Support/KAEL/` and are excluded from this repository.
 
+## Licence
+
+KAEL's own code is free and open source under the [Apache License 2.0](LICENSE): you can use, change and share it,
+also commercially, as long as you keep the licence and copyright notices. Downloaded models keep their own
+licences, listed below. The Tamil and Punjabi voices are non-commercial (CC-BY-NC 4.0).
+
 ## Licences of third-party models
 
 Piper voices: see each voice's model card. Meta MMS Tamil and Punjabi voices: CC-BY-NC 4.0 (non-commercial).

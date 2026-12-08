@@ -62,6 +62,9 @@ These are product decisions, not style preferences. A pull request that breaks o
 For speed changes, include before/after timings from the same Mac on mains power (battery and sleep make
 benchmarks unreliable). `scripts/bench_llm.py` measures the brain.
 
+By sending a pull request you agree that your contribution is licensed under the project's
+[Apache License 2.0](LICENSE).
+
 ## 5. Reporting bugs
 
 Open an issue with your Mac model and RAM, macOS version, what you said, what KAEL did, and the log from
