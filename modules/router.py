@@ -27,8 +27,11 @@ _PROVIDER_RX = [
 _ACTION_RX = re.compile(
     r"^\W*(please\s+|hey\s+|can you\s+|could you\s+)?(open|launch|start|search for|search|google|look up|"
     r"set (the )?volume|turn (the )?volume|volume|mute|unmute|read (my |the )?clipboard|create (a )?(note|reminder)|"
-    r"remind me|make a note|take a note|lock (the |my )?screen|go to)\b"
-    r"|\b(kholo|khol do|khol|chalao|chala do|band karo|awaaz|volume)\b|खोलो|खोल दो|चलाओ|आवाज़?|याद दिला|"
+    r"remind me|make a note|take a note|lock (the |my )?screen|go to|email|e-mail|mail|message|text|draft|"
+    r"write (an? )?(email|mail|message)|send (an? )?(email|mail|message|text))\b"
+    r"|\b(find|where is|where's)\b.*\b(my|mere|meri)\b|\b(search|check) (in )?my (mail|email|emails|calendar|files)\b"
+    r"|\b(dhundo|dhoondo|dhoondh|dhundh)\b|ढूंढो|ढूँढो|ढूंढ|ढूँढ"
+    r"|\b(kholo|khol do|khol|chalao|chala do|band karo|awaaz|volume)\b|खोलो|खोल दो|चलाओ|आवाज़?|याद दिला|मैसेज|ईमेल|मेल\s*(भेज|लिख)|"
     r"\b(open|ask|use|tell) claude\b|क्लॉड",
     re.I)
 
@@ -76,8 +79,9 @@ class Router:
 
     def _rules(self, text: str, lang: str) -> Route | None:
         from modules.actions import refuses
-        if refuses(text):
-            return Route("pc_action", reason="destructive request: refused by the action layer")
+        from modules.ui_guard import refuses_request
+        if refuses(text) or refuses_request(text):
+            return Route("pc_action", reason="never-do request: refused by the action layer")
         if _ACTION_RX.search(text):
             return Route("pc_action", reason="sounds like a Mac action")
         if _ONLINE_RX.search(text):

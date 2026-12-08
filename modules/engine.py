@@ -20,6 +20,7 @@ from modules import claude_bridge
 from modules.router import Router
 from modules.stt import STT
 from modules.tts import TTS, split_sentences
+from modules.ui_guard import Blocked
 from modules.wakeword import WakeWord
 
 STATES = ("starting", "idle", "listening", "thinking", "speaking", "error")
@@ -81,6 +82,8 @@ class Assistant:
         self.router = Router(cfg, self.llm)
         self.gate = mac.Gatekeeper(cfg)
         self.news = News(cfg)
+        from modules.outbox import Outbox
+        self.outbox = Outbox()
         try:
             self.llm.check()
             self.llm.warm()
@@ -389,6 +392,14 @@ class Assistant:
                 "मैं फाइलें या डेटा डिलीट नहीं कर सकता, यह मेरा सेफ्टी नियम है। "
                 "चाहो तो मैं फोल्डर खोल देता हूँ, तुम खुद कर लेना।")
             return True
+        from modules.ui_guard import refuses_request
+        if refuses_request(text):
+            self._record(text, None, "refused_hard_block")
+            self.last_answer = "I never press submit, pay, post, delete or sign out for you."
+            say("I never press submit, pay, post, delete or sign out for you, even if you ask. "
+                "That one is always yours to press.",
+                "सबमिट, पेमेंट, पोस्ट, डिलीट या साइन आउट मैं कभी नहीं दबाता, चाहे तुम कहो। यह बटन हमेशा तुम खुद दबाना।")
+            return True
         if not self.gate.enabled:
             self._record(text, None, "actions_off")
             say("I need your permission for that. Turn on Allow Mac actions in the KAEL menu.",
@@ -398,6 +409,10 @@ class Assistant:
         if plan is None:
             self._record(text, None, "not_an_action")
             return None
+        if plan.action == "find_anything":
+            from modules.unified_search import wants_web
+            if wants_web(text):
+                plan.args["web"] = "yes"         # the web is searched only when you ask for it
         what = mac.describe(plan)
         perm = self.gate.permission(plan)
         self.log(f"🛠  {plan.action} {plan.args} → permission: {perm}")
@@ -422,6 +437,8 @@ class Assistant:
                 self.gate.remember(plan)
         if plan.action in ("ask_claude", "research"):
             return self._start_claude_task(text, plan, lang)
+        if plan.action == "draft_message":
+            return self._draft_message(text, plan, lang)
         try:
             result = mac.execute(plan)
             self._record(text, plan, "done" if perm == "allow" else "confirmed_done", result)
@@ -429,10 +446,31 @@ class Assistant:
             self.last_answer = result
             self.state, self.message = "speaking", "Speaking…"
             say(result, "हो गया।")
+        except Blocked as e:                             # hard block (ui_guard.py): never press it
+            self._record(text, plan, "refused_hard_block", str(e))
+            say(str(e), "यह बटन मैं कभी नहीं दबाता, तुम खुद दबाना।")
         except Exception as e:
             self._record(text, plan, "failed", str(e))
             self.log(f"⚠️  action failed: {e}")
             say(str(e), "माफ़ कीजिए, यह नहीं हो पाया।")
+        return True
+
+    # ---------------------------------------------------------------- Outbox
+    def _draft_message(self, request: str, plan, lang: str) -> bool:
+        """Write the email/message and put it in the Outbox. KAEL never sends it: you press Send there."""
+        from modules import outbox
+        self.state, self.message = "thinking", "Writing your draft…"
+        g = plan.args
+        subject, body = outbox.write_draft(self.llm, g["channel"], g["to"], g["text"])
+        d = self.outbox.add(g["channel"], g["to"], body, subject, request=request)
+        self._record(request, plan, "drafted_to_outbox", f"draft {d.id}")
+        self.log(f"📤 draft {d.id} for {d.recipient} is waiting in the Outbox (not sent)")
+        self.last_answer = f"Draft for {d.recipient} is in your Outbox."
+        self.state, self.message = "speaking", "Speaking…"
+        self.tts.speak(f"I wrote it to {d.recipient} and put it in your Outbox. Nothing is sent until you open "
+                       "the KAEL menu, check it, and press Send." if lang != "hi" else
+                       f"मैंने {d.recipient} के लिए लिख दिया है, यह आउटबॉक्स में है। जब तक तुम खुद Send नहीं दबाओगे, "
+                       "कुछ नहीं जाएगा।", "hi" if lang == "hi" else "en")
         return True
 
     # ---------------------------------------------------------------- background Claude tasks

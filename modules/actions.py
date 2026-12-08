@@ -28,10 +28,12 @@ ACTIONS = {   # id: (default permission, label, risk tier)
     "create_note":    ("ask_once", "Create a note in Notes", "low"),
     "create_reminder": ("ask_once", "Create a reminder", "low"),
     "lock_screen":    ("ask_once", "Lock the screen", "low"),
+    "find_anything":  ("ask",      "Search your mail, calendar and files (and the web if you say so) on this Mac", "high"),
+    "draft_message":  ("allow",    "Write an email or iMessage into the Outbox (it waits there until you press Send)", "trivial"),
     "read_clipboard": ("ask",      "Read your clipboard aloud", "high"),
     "ask_claude":     ("ask",      "Send a task to Claude in the background (your words go to Anthropic)", "high"),
     "research":       ("ask",      "Search the internet for news and research (via Claude)", "high"),
-    "claude_app":     ("ask",      "Type a request into the Claude app and send it", "high"),
+    "claude_app":     ("ask",      "Type a request into the Claude app (you press Return to send it)", "high"),
 }
 # Permission tiers (idea from OpenJarvis' approval store, Apache-2.0; KAEL's own code):
 # "ask_once" asks the first time and remembers your yes, but only for low-risk actions.
@@ -65,7 +67,8 @@ class Plan:
 _SCHEMA = {"type": "object", "properties": {
     "action": {"type": "string", "enum": [*ACTIONS, "none"]},
     "app": {"type": "string"}, "url": {"type": "string"}, "query": {"type": "string"},
-    "folder": {"type": "string"}, "level": {"type": "string"}, "text": {"type": "string"}},
+    "folder": {"type": "string"}, "level": {"type": "string"}, "text": {"type": "string"},
+    "to": {"type": "string"}, "channel": {"type": "string", "enum": ["email", "imessage"]}},
     "required": ["action"]}
 
 _PROMPT = """Turn the user's spoken request into ONE Mac action as JSON. Actions:
@@ -74,6 +77,8 @@ read_clipboard | create_note {text} | create_reminder {text} | lock_screen
 ask_claude {text}: hand a task to Claude (writing, planning, designing, coding, explaining in depth), in the user's words
 research {text}: anything needing the internet: latest news, what's new in an app, stocks, IPOs, prices, recent events
 claude_app {text}: only if they explicitly say to type it into the Claude app window
+find_anything {query}: find something in the user's OWN emails, calendar, files or documents ("find", "where is", "do I have a meeting", "search my mail")
+draft_message {channel: "email" or "imessage", to, text}: write an email or message to someone (text = what it should say)
 Use "none" if it is a question or chat, not a Mac action. Keep names and text in the user's words.
 Examples:
 "open figma" -> {"action":"open_app","app":"Figma"}
@@ -88,6 +93,11 @@ Examples:
 "search for best ui design trends 2026" -> {"action":"web_search","query":"best ui design trends 2026"}
 "volume 30 kar do" -> {"action":"set_volume","level":"30"}
 "remind me to call mom at 6" -> {"action":"create_reminder","text":"Call mom at 6"}
+"find the invoice from Swiggy in my mail" -> {"action":"find_anything","query":"Swiggy invoice"}
+"do I have anything with Priya this week" -> {"action":"find_anything","query":"Priya"}
+"meri resume wali file dhundo" -> {"action":"find_anything","query":"resume"}
+"email Rahul that I'll be late tomorrow" -> {"action":"draft_message","channel":"email","to":"Rahul","text":"I'll be late tomorrow"}
+"message mom ki main 8 baje aaunga" -> {"action":"draft_message","channel":"imessage","to":"mom","text":"main 8 baje aaunga"}
 "what is the capital of France" -> {"action":"none"}
 Request: """
 
@@ -126,6 +136,11 @@ def validate(d: dict) -> Plan | None:
         return Plan(a, {"text": s("text")})
     if a in ("read_clipboard", "lock_screen"):
         return Plan(a, {})
+    if a == "find_anything" and s("query"):
+        return Plan(a, {"query": s("query")[:100]})
+    if a == "draft_message" and s("to") and s("text"):
+        ch = s("channel").lower()
+        return Plan(a, {"channel": ch if ch in ("email", "imessage") else "email", "to": s("to"), "text": s("text")})
     return None
 
 
@@ -138,6 +153,9 @@ def _run(cmd: list[str], timeout: float = 10) -> str:
 
 
 def _osa(script: str, timeout: float = 15) -> str:
+    if "System Events" in script:            # clicking or typing in other apps: hard block first (ui_guard.py)
+        from modules.ui_guard import check_script
+        check_script(script)
     return _run(["osascript", "-e", script], timeout)
 
 
@@ -219,8 +237,12 @@ def describe(plan: Plan) -> str:
         "create_reminder": f"create a reminder: “{g.get('text')}”",
         "ask_claude": f"ask Claude in the background: “{g.get('text')}”",
         "research": f"look this up online with Claude: “{g.get('text')}”",
-        "claude_app": f"open the Claude app and send it: “{g.get('text')}”",
+        "claude_app": f"open the Claude app and type: “{g.get('text')}” (you press Return to send it)",
         "lock_screen": "lock your screen",
+        "find_anything": f"search your mail, calendar and files{' and the web' if g.get('web') else ''} "
+                         f"for “{g.get('query')}”",
+        "draft_message": f"write {'an email' if g.get('channel') == 'email' else 'a message'} to {g.get('to')} "
+                         "and put it in your Outbox",
     }[a]
 
 
@@ -281,6 +303,12 @@ def execute(plan: Plan) -> str:
         return _ask_claude(g["text"])
     if a in ("ask_claude", "research"):
         raise ActionError("This runs in the background through the Claude bridge.")
+    if a == "find_anything":
+        from modules import unified_search as us
+        sources = ("files", "mail", "calendar") + (("web",) if g.get("web") else ())
+        return us.spoken_summary(g["query"], us.search(g["query"], sources))
+    if a == "draft_message":
+        raise ActionError("Drafts are written by the engine (it needs the local model) into the Outbox.")
     if a == "lock_screen":
         _osa('tell application "System Events" to keystroke "q" using {control down, command down}')
         return "Locked."
@@ -288,7 +316,8 @@ def execute(plan: Plan) -> str:
 
 
 def _ask_claude(text: str) -> str:
-    """Open Claude, start a new chat, paste the request and send it (Accessibility needed to type)."""
+    """Open Claude, start a new chat and paste the request. It never presses Return: you send it
+    (hard block, modules/ui_guard.py). Accessibility is needed to type."""
     app = find_app("Claude")
     if not app:
         raise ActionError("The Claude app isn't installed.")
@@ -305,7 +334,7 @@ def _ask_claude(text: str) -> str:
     try:
         _osa('tell application "System Events" to tell process "Claude"\n'
              'keystroke "n" using {command down}\ndelay 0.8\n'
-             'keystroke "v" using {command down}\ndelay 0.3\nkey code 36\nend tell')
+             'keystroke "v" using {command down}\nend tell')     # no Return: you send it (ui_guard)
     except ActionError as e:
         if "not allowed" in str(e).lower() or "1002" in str(e) or "assistive" in str(e).lower():
             raise ActionError("macOS needs Accessibility permission for KAEL to type. "
@@ -314,7 +343,7 @@ def _ask_claude(text: str) -> str:
     finally:
         time.sleep(0.5)
         subprocess.run(["pbcopy"], input=old_clip, text=True)  # put your clipboard back
-    return "Sent to Claude."
+    return "I've typed it into Claude. Press Return when you want to send it."
 
 
 # ---------------------------------------------------------------------------------- permissions + log
