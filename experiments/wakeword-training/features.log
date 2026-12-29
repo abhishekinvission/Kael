@@ -1,0 +1,5 @@
+features pos_train
+features pos_test
+features neg_tts
+libri train: 11455 windows = 3.18 h of speech at 1 s hops
+libri test: 3857 windows = 1.07 h of speech at 1 s hops

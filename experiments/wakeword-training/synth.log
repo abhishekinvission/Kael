@@ -1,0 +1,11 @@
+piper multi-speaker voices: 904
+  libritts speakers 0
+  libritts speakers 100
+  libritts speakers 200
+  libritts speakers 300
+  libritts speakers 400
+  libritts speakers 500
+  libritts speakers 600
+  libritts speakers 700
+  libritts speakers 800
+positives train 2730, test 144; sound-alike/chatter negatives 1155
