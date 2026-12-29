@@ -1,0 +1,43 @@
+  0/10470 files, 0.0 h
+  300/10470 files, 0.6 h
+  600/10470 files, 1.1 h
+  900/10470 files, 1.6 h
+  1200/10470 files, 2.2 h
+  1500/10470 files, 2.7 h
+  1800/10470 files, 3.2 h
+  2100/10470 files, 3.7 h
+  2400/10470 files, 4.2 h
+  2700/10470 files, 4.7 h
+  3000/10470 files, 5.2 h
+  3300/10470 files, 5.7 h
+  3600/10470 files, 6.3 h
+  3900/10470 files, 6.7 h
+  4200/10470 files, 7.1 h
+  4500/10470 files, 7.6 h
+  4800/10470 files, 8.0 h
+  5100/10470 files, 8.6 h
+  5700/10470 files, 9.6 h
+  6000/10470 files, 10.2 h
+  6300/10470 files, 10.8 h
+  6600/10470 files, 11.3 h
+  6900/10470 files, 11.7 h
+  7200/10470 files, 12.3 h
+  7500/10470 files, 12.9 h
+  7800/10470 files, 13.4 h
+  8100/10470 files, 13.9 h
+  8400/10470 files, 14.4 h
+  8700/10470 files, 14.9 h
+  9000/10470 files, 15.3 h
+  9300/10470 files, 15.8 h
+  9600/10470 files, 16.4 h
+  9900/10470 files, 16.9 h
+  10200/10470 files, 17.3 h
+negative speech: 10470 files, 17.7 h, 796615 frames
+positives 2730, fixed negatives 2855, streaming negative windows 642010
+round 1: train recall 99.2%; windows over 0.3 in 14.3 h of speech: 382; hard negatives kept 596
+round 2: train recall 99.8%; windows over 0.3 in 14.3 h of speech: 18; hard negatives kept 625
+round 3: train recall 100.0%; windows over 0.3 in 14.3 h of speech: 33; hard negatives kept 691
+round 4: train recall 99.9%; windows over 0.3 in 14.3 h of speech: 1; hard negatives kept 696
+scripts/train_wakeword_v2.py:128: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(net, (torch.zeros(1, 16, 96),), out, input_names=["x"], output_names=["score"],
+saved assets/wakeword/hello_kael.onnx

@@ -1,0 +1,4 @@
+threshold 0.3: wakes on 93% of unseen voices, 13.07 false wakes per hour of speech (1.07 h tested)
+threshold 0.5: wakes on 92% of unseen voices, 9.33 false wakes per hour of speech (1.07 h tested)
+threshold 0.7: wakes on 92% of unseen voices, 9.33 false wakes per hour of speech (1.07 h tested)
+threshold 0.9: wakes on 89% of unseen voices, 7.47 false wakes per hour of speech (1.07 h tested)

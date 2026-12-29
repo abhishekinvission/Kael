@@ -88,6 +88,6 @@ Nothing is being built. The last job was moving everything to GitHub, on 29 Dece
 ## Not on GitHub
 
 - **Models and voices:** the README commands download them again.
-- **Wake-word training audio:** `scripts/train_wakeword.py` describes how it was made. The trained wake word is included.
+- **Wake-word training data:** the prepared feature files are in the private repository. The raw audio (LibriSpeech and computer voices) is downloaded or made again, see `scripts/train_wakeword.py`. The trained wake word is included here.
 - **Personal data:** restored from a separate private repository, `abhishekinvission/kael-private`. Its README has the steps.
 - **Keys and passwords:** never commit these.

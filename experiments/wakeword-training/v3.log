@@ -1,0 +1,14 @@
+  speakers 0
+  speakers 200
+  speakers 400
+  speakers 600
+  speakers 800
+extra positives 660, extra sound-alike negatives 2308
+positives 3390, fixed negatives 9779, streaming negative windows 642010
+round 1: train recall 99.3%; windows over 0.3 in 14.3 h of speech: 2201; hard negatives kept 3212
+round 2: train recall 99.4%; windows over 0.3 in 14.3 h of speech: 21; hard negatives kept 3241
+round 3: train recall 96.6%; windows over 0.3 in 14.3 h of speech: 4; hard negatives kept 3245
+round 4: train recall 99.1%; windows over 0.3 in 14.3 h of speech: 0; hard negatives kept 3246
+scripts/train_wakeword_v2.py:175: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(net, (torch.zeros(1, 16, 96),), out, input_names=["x"], output_names=["score"],
+saved assets/wakeword/hello_kael.onnx

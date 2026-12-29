@@ -1,0 +1,18 @@
+{
+ "0.3": {
+  "recall_unseen_voices": 0.9305555555555556,
+  "false_wakes_per_hour": 13.06715063520871
+ },
+ "0.5": {
+  "recall_unseen_voices": 0.9166666666666666,
+  "false_wakes_per_hour": 9.33367902514908
+ },
+ "0.7": {
+  "recall_unseen_voices": 0.9166666666666666,
+  "false_wakes_per_hour": 9.33367902514908
+ },
+ "0.9": {
+  "recall_unseen_voices": 0.8888888888888888,
+  "false_wakes_per_hour": 7.466943220119263
+ }
+}
