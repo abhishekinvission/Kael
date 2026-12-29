@@ -1,0 +1,282 @@
+{
+  "label": "1.7b",
+  "model": "Qwen3-1.7B-q4f16_1-MLC",
+  "loadSeconds": 4.2,
+  "loadInfo": {
+    "indexMs": 8.400000005960464,
+    "tts": {
+      "device": "webgpu",
+      "dtype": "fp32",
+      "ms": 3609.5
+    },
+    "llmMs": 3741.5
+  },
+  "answers": {
+    "a": {
+      "q": "What time do you open on Sunday?",
+      "lang": "en",
+      "path": "llm",
+      "answer": "Sunday opens from 9:00 am to 9:00 pm.",
+      "grounding": 1,
+      "tFirst": 744,
+      "tDone": 1173,
+      "tFirstAudio": 1867,
+      "tSpeechEnd": 5592,
+      "voice": "kokoro am_michael",
+      "source": "visit.html#hours",
+      "chunks": 1,
+      "ttsLog": [
+        {
+          "sentAt": 1144,
+          "readyAt": 1846,
+          "synthMs": 700,
+          "words": 8
+        }
+      ],
+      "promptTokens": 342,
+      "decodeTps": 39.7
+    },
+    "b": {
+      "q": "How much is masala chai?",
+      "lang": "en",
+      "path": "llm",
+      "answer": "Masala Chai (regular glass): ₹40.",
+      "grounding": 1,
+      "tFirst": 835,
+      "tDone": 1114,
+      "tFirstAudio": 1798,
+      "tSpeechEnd": 5623,
+      "voice": "kokoro am_michael",
+      "source": "menu.html#chai",
+      "chunks": 1,
+      "ttsLog": [
+        {
+          "sentAt": 1090,
+          "readyAt": 1778,
+          "synthMs": 688,
+          "words": 5
+        }
+      ],
+      "promptTokens": 445,
+      "decodeTps": 43.4
+    },
+    "c": {
+      "q": "aapka cafe kahan hai?",
+      "lang": "hinglish",
+      "path": "llm",
+      "answer": "Haan, Chai Corner hai Banyan Street, Indiranagar, Bengaluru 560038.",
+      "grounding": 1,
+      "tFirst": 1088,
+      "tDone": 2094,
+      "tFirstAudio": 2102,
+      "tSpeechEnd": 9354,
+      "voice": "kokoro am_michael",
+      "source": "visit.html#location",
+      "chunks": 2,
+      "ttsLog": [
+        {
+          "sentAt": 1386,
+          "readyAt": 2082,
+          "synthMs": 695,
+          "words": 6
+        },
+        {
+          "sentAt": 2046,
+          "readyAt": 2788,
+          "synthMs": 741,
+          "words": 3
+        }
+      ],
+      "promptTokens": 589,
+      "decodeTps": 26
+    },
+    "d": {
+      "q": "क्या कैफे में वाईफाई है?",
+      "lang": "hi",
+      "path": "llm",
+      "answer": "हाँ, सभी ग्राहकों के लिए वाईफाई मुफ्त है।",
+      "grounding": 1,
+      "tFirst": 1402,
+      "tDone": 2415,
+      "tSpeechEnd": 2415,
+      "voice": "none (no male hi-IN voice in this browser: text only)",
+      "source": "faq.html#hi-wifi",
+      "chunks": 1,
+      "promptTokens": 804,
+      "decodeTps": 36.8
+    },
+    "e": {
+      "q": "Who won the cricket world cup?",
+      "lang": "en",
+      "path": "guard",
+      "answer": "Sorry, that isn't on this site.",
+      "tFirst": 1,
+      "tDone": 1,
+      "tFirstAudio": 510,
+      "tSpeechEnd": 2985,
+      "voice": "kokoro am_michael",
+      "source": null,
+      "ttsLog": [
+        {
+          "sentAt": 1,
+          "readyAt": 490,
+          "synthMs": 489,
+          "words": 6
+        }
+      ]
+    },
+    "h1": {
+      "q": "ravivar ko cafe kab khulta hai?",
+      "lang": "hinglish",
+      "path": "llm",
+      "answer": "Haan, Ravivar ko cafe 9:00 am ke baad khulta hai.",
+      "grounding": 1,
+      "tFirst": 997,
+      "tDone": 1489,
+      "tFirstAudio": 2245,
+      "tSpeechEnd": 6495,
+      "voice": "kokoro am_michael",
+      "source": "visit.html#hours",
+      "chunks": 1,
+      "ttsLog": [
+        {
+          "sentAt": 1465,
+          "readyAt": 2225,
+          "synthMs": 761,
+          "words": 10
+        }
+      ],
+      "promptTokens": 558,
+      "decodeTps": 41
+    },
+    "h2": {
+      "q": "masala chai kitne ki hai?",
+      "lang": "hinglish",
+      "path": "llm",
+      "answer": "Haan, Masala Chai (regular glass) 40 rupees hai.",
+      "grounding": 1,
+      "tFirst": 1140,
+      "tDone": 1600,
+      "tFirstAudio": 2378,
+      "tSpeechEnd": 6753,
+      "voice": "kokoro am_michael",
+      "source": "menu.html#chai",
+      "chunks": 1,
+      "ttsLog": [
+        {
+          "sentAt": 1568,
+          "readyAt": 2358,
+          "synthMs": 790,
+          "words": 8
+        }
+      ],
+      "promptTokens": 653,
+      "decodeTps": 39.4
+    },
+    "h3": {
+      "q": "kya yahan wifi milta hai?",
+      "lang": "hinglish",
+      "path": "llm",
+      "answer": "Haan, yahan wifi milta hai.",
+      "grounding": 1,
+      "tFirst": 841,
+      "tDone": 1081,
+      "tFirstAudio": 1607,
+      "tSpeechEnd": 4282,
+      "voice": "kokoro am_michael",
+      "source": "faq.html#wifi",
+      "chunks": 1,
+      "ttsLog": [
+        {
+          "sentAt": 1054,
+          "readyAt": 1587,
+          "synthMs": 532,
+          "words": 5
+        }
+      ],
+      "promptTokens": 448,
+      "decodeTps": 42
+    },
+    "g1": {
+      "q": "Do you sell pizza?",
+      "lang": "en",
+      "path": "llm-ungrounded->refused",
+      "answer": "Sorry, that isn't on this site.",
+      "rejected": "Yes, we sell pizza.",
+      "grounding": 0,
+      "ungroundedWords": [
+        "sel",
+        "piza"
+      ],
+      "tFirst": 431,
+      "tDone": 553,
+      "tFirstAudio": 998,
+      "tSpeechEnd": 3473,
+      "voice": "kokoro am_michael",
+      "source": null,
+      "ttsLog": [
+        {
+          "sentAt": 553,
+          "readyAt": 978,
+          "synthMs": 425,
+          "words": 6
+        }
+      ],
+      "promptTokens": 201,
+      "decodeTps": 49.6
+    },
+    "g2": {
+      "q": "What is the capital of France?",
+      "lang": "en",
+      "path": "llm-ungrounded->refused",
+      "answer": "Sorry, that isn't on this site.",
+      "rejected": "The capital of France is Paris.",
+      "grounding": 0,
+      "ungroundedWords": [
+        "capital",
+        "france",
+        "pari"
+      ],
+      "tFirst": 417,
+      "tDone": 569,
+      "tFirstAudio": 1023,
+      "tSpeechEnd": 3498,
+      "voice": "kokoro am_michael",
+      "source": null,
+      "ttsLog": [
+        {
+          "sentAt": 569,
+          "readyAt": 1003,
+          "synthMs": 434,
+          "words": 6
+        }
+      ],
+      "promptTokens": 203,
+      "decodeTps": 46.3
+    },
+    "g3": {
+      "q": "Do you accept credit cards?",
+      "lang": "en",
+      "path": "llm",
+      "answer": "Yes, we accept debit and credit cards.",
+      "grounding": 1,
+      "tFirst": 600,
+      "tDone": 796,
+      "tFirstAudio": 1390,
+      "tSpeechEnd": 4690,
+      "voice": "kokoro am_michael",
+      "source": "faq.html#payment",
+      "chunks": 1,
+      "ttsLog": [
+        {
+          "sentAt": 773,
+          "readyAt": 1369,
+          "synthMs": 596,
+          "words": 7
+        }
+      ],
+      "promptTokens": 231,
+      "decodeTps": 46.2
+    }
+  }
+}
