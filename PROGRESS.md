@@ -89,5 +89,5 @@ Nothing is being built. The last job was moving everything to GitHub, on 29 Dece
 
 - **Models and voices:** the README commands download them again.
 - **Wake-word training audio:** `scripts/train_wakeword.py` describes how it was made. The trained wake word is included.
-- **Personal data:** memory, chats, drafts and settings stay in `~/Library/Application Support/KAEL/`. To keep them, copy `kael_memory.db`, `outbox.db` and `settings.yaml` to the new computer yourself.
+- **Personal data:** restored from a separate private repository, `abhishekinvission/kael-private`. Its README has the steps.
 - **Keys and passwords:** never commit these.
