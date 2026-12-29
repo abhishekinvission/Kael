@@ -1,0 +1,20 @@
+Loading pretrained model
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 2477.28it/s]
+Loading datasets
+Training
+╭─ mlx_lm.lora ────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│    model           mlx-community/Qwen3-8B-4bit                                                                       │
+│    type            lora · 16 layers · rank 8                                                                         │
+│    dataset         data                                                                                              │
+│    optimizer       adam · lr 1.0e-05                                                                                 │
+│    batch · iters   1 · 60                                                                                            │
+│    max seq         512                                                                                               │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Trainable parameters: 0.118% (9.699M/8190.735M)
+  iter   train_loss     tok/s     tokens
+     1    val 3.084    5.01s
+    20    2.109 ▼       95      1.7k
+    40    0.604 ▼      107      3.7k
+    60    val 0.247    4.62s
+    60    0.403 ▼      102      5.6k
+train ██████████████████████████████ 100% ·    60/60

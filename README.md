@@ -20,6 +20,9 @@ Say **"Hello Kael"** or hold **⌥ Space**, then talk.
 - **Shares its tools with Claude Code** through MCP (`scripts/connect_claude_code.sh`).
 - **Hands big jobs to Claude** in the background through your signed-in Claude Code CLI (`claude -p`, your subscription, no API key):
   research with sources, writing, and more.
+- **Drafts, never sends by itself**: messages wait in an Outbox (menu bar) until you press Send. Submitting, paying, posting,
+  deleting and signing out in other apps are always blocked.
+- **Searches in one go**: "find..." looks through mail, calendar, files and the web, after you allow it.
 - **Stays quiet during calls**: if another app (Teams, Zoom…) is using the microphone, KAEL closes its mic and doesn't speak.
 
 ## Opening KAEL the first time (macOS security warning)
@@ -36,9 +39,12 @@ After that, KAEL opens normally. Step-by-step pictures will be added to the rele
 
 ## Requirements
 
-- Apple Silicon Mac, macOS 14 or later, 16 GB RAM or more (18 GB+ uses the larger model automatically)
+- Apple Silicon Mac, macOS 14 or later, 16 GB RAM or more, about 15 GB of free disk space for models and packages
 - [Homebrew](https://brew.sh), Python 3.11+ (developed on 3.14)
 - Optional: [Claude Code](https://claude.com/claude-code), signed in, for background tasks and internet research
+
+Picking the project up again? [PROGRESS.md](PROGRESS.md) says what is done, what is pending, what comes next and what was decided.
+The website version of KAEL is on the [`kael-on-website`](https://github.com/abhishekinvission/Kael/tree/kael-on-website) branch.
 
 ## Setup
 
@@ -49,14 +55,17 @@ git clone https://github.com/abhishekinvission/Kael.git && cd Kael
 
 brew install portaudio ffmpeg ollama uv
 brew services start ollama
-ollama pull qwen3:8b-q4_K_M      # "Smarter" brain (4.6 GB in memory)
-ollama pull qwen3:4b-q4_K_M      # "Faster" brain for 16 GB Macs (2.9 GB)
+ollama pull qwen3:4b-q4_K_M      # the default brain, "Faster" (2.6 GB download, 2.9 GB in memory)
+ollama pull qwen3:8b-q4_K_M      # optional: "Smarter" brain (5.2 GB download), choose it in Settings > AI Models
 ollama pull qwen3-embedding:0.6b # memory search by meaning (optional; falls back to word search)
 
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
+.venv/bin/pip install phonemizer==3.6.0 espeakng-loader==0.2.4      # English voice (Kokoro). Its package says Python < 3.14
+.venv/bin/pip install --no-deps --ignore-requires-python kokoro-onnx==0.6.1   # but works on 3.14, hence the extra flags
 .venv/bin/pip install transformers onnx      # only needed once, to convert the Tamil and Punjabi voices
 ./scripts/download_voices.sh                 # voices, end-of-speech and wake-word models
+uvx --from huggingface_hub hf auth login     # only for the next line
 ./scripts/setup_dhvaani.sh                   # optional: Hindi/Hinglish voice (needs a free Hugging Face
                                              # login that has accepted the DhVaani-0.5 terms)
 ```
@@ -101,6 +110,7 @@ modules/                engine, audio, wake word, hotkey, speech-to-text, router
                         actions (permissions), Claude bridge, voices, menu-bar UI, Settings window
 assets/settings.html    Settings window UI
 scripts/                setup, benchmarks and demo scripts
+experiments/            voice comparison and fine-tuning tests (not used by the app)
 tests/                  pytest suite
 packaging/              Briefcase build script, icon
 ```

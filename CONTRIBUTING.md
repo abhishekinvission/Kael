@@ -48,7 +48,7 @@ These are product decisions, not style preferences. A pull request that breaks o
 | Voices | `modules/tts.py`, `modules/mms_voice.py`, `modules/dhvaani_*.py` |
 | Menu bar, orb, Settings window | `modules/ui.py`, `modules/orb.py`, `modules/settings_window.py`, `assets/settings.html` |
 | Claude Code bridge and MCP server | `modules/claude_bridge.py`, `modules/mcp_server.py` |
-| Website version (in progress) | `web/` |
+| Website version | the `kael-on-website` branch |
 | Defaults (documented) | `config.yaml` |
 
 ## 4. Make a change

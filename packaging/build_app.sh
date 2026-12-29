@@ -35,6 +35,11 @@ EOF
 # model-conversion helper, never at runtime; saves ~730 MB).
 # rumps and proxy_tools only ship as source, so wheels built from them live in packaging/wheels
 # and are listed as "WHEEL:<name>" in app-requirements.txt.
+mkdir -p "$ROOT/packaging/wheels"
+for spec in rumps==0.4.0 proxy_tools==0.1.0; do
+  ls "$ROOT/packaging/wheels/${spec%%==*}"-*.whl >/dev/null 2>&1 ||
+    "$ROOT/.venv-build/bin/python" -m pip wheel -q --no-deps -w "$ROOT/packaging/wheels" "$spec"
+done
 # kokoro-onnx 0.6.1 says it needs Python < 3.14 but works on 3.14 (tested 4 Dec), so its wheel is
 # repacked once with that limit removed.
 if ! ls "$ROOT"/packaging/wheels/kokoro_onnx-*.whl >/dev/null 2>&1; then
