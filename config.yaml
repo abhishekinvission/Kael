@@ -45,13 +45,13 @@ stt:
   cache_limit_mb: 256     # scratch memory MLX may keep between questions
 
 llm:
-  local_model: "auto"       # "auto" (by RAM), "fast" or "smart", or any Ollama model name
+  local_model: "fast"       # 8 Dec: 4B chosen for speed (8B stalled on a full Mac). "auto" (by RAM), "fast", "smart" or any Ollama model name
   models:
     fast: "qwen3:4b-q4_K_M"   # 2.9 GB loaded; first phrase ~0.4 s English, ~0.9 s Hindi (measured 2 Dec)
     smart: "qwen3:8b-q4_K_M"  # 4.6 GB loaded; ~0.5 s English, ~1.6 s Hindi; better advice
   auto_smart_min_ram_gb: 17   # "auto" uses smart on Macs with at least this much RAM
   host: "http://127.0.0.1:11434"
-  keep_alive: "10m"       # Ollama unloads the model after 10 min idle (frees ~5.3 GB)
+  keep_alive: "30m"       # Ollama unloads the model after 30 min idle (frees ~5 GB); a cold load adds 3-9 s
   num_ctx: 2048           # small context = less memory and faster replies
   max_tokens: 160         # replies are spoken, so keep them short
   temperature: 0.6

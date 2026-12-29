@@ -186,6 +186,8 @@ class MenuBarApp(rumps.App):
         self.provider_item = rumps.MenuItem(f"Brain: {resolve_model(self.cfg['llm'])} (on this Mac)")
         self.tasks_item = rumps.MenuItem("No background tasks")
         self.projects_item = rumps.MenuItem("Open KAEL Projects", callback=self.open_projects)
+        self.outbox_item = rumps.MenuItem("Outbox: empty")
+        self._outbox_ids: tuple = ()
         self.actions_item = rumps.MenuItem("Allow Mac actions", callback=self.toggle_actions)
         self.actions_item.state = bool((self.cfg.get("actions") or {}).get("enabled"))
         self.login_menu = rumps.MenuItem("Open at Login", callback=self.toggle_login)
@@ -194,7 +196,7 @@ class MenuBarApp(rumps.App):
         self.quit_item = rumps.MenuItem("Quit KAEL", callback=self.quit, key="q")
         self.menu = [self.status_item, None, self.heard_item, self.answer_item, None,
                      self.talk_item, self.wake_item, self.actions_item, self.provider_item, None,
-                     self.tasks_item, self.projects_item, None,
+                     self.tasks_item, self.outbox_item, self.projects_item, None,
                      self.login_menu, self.settings_item, self.quit_item]
         for item in (self.status_item, self.heard_item, self.answer_item, self.provider_item, self.tasks_item):
             item.set_callback(None)
@@ -287,11 +289,54 @@ class MenuBarApp(rumps.App):
         self.tasks_item.title = (f"Claude is working on: {_shorten(running[-1].request, 36)}"
                                  + (f" (+{len(running) - 1} more)" if len(running) > 1 else "")) if running \
             else "No background tasks"
+        self._refresh_outbox()
         # Settings window saved something: restart the engine so it takes effect.
         m = settings_mtime()
         if m != self._settings_mtime and a.state in ("idle", "error"):
             self._settings_mtime = m
             self.restart()
+
+    # --------------------------------------------------------------- Outbox (the only place anything is sent)
+    def _refresh_outbox(self):
+        box = getattr(self.assistant, "outbox", None)
+        drafts = box.waiting() if box else []
+        ids = tuple(d.id for d in drafts)
+        if ids == self._outbox_ids:
+            return
+        self._outbox_ids = ids
+        if self.outbox_item._menu is not None:
+            self.outbox_item.clear()
+        self.outbox_item.title = f"Outbox: {len(drafts)} waiting for you" if drafts else "Outbox: empty"
+        for d in drafts:
+            kind = "Email" if d.channel == "email" else "Message"
+            item = rumps.MenuItem(f"{kind} to {_shorten(d.recipient, 24)}: {_shorten(d.body, 36)}",
+                                  callback=lambda _, i=d.id: self.review_draft(i))
+            self.outbox_item.add(item)
+
+    def review_draft(self, draft_id: int):
+        """Show the whole draft. Only a click on Send here sends it (KAEL itself can't)."""
+        from modules.outbox import SendPress
+        box = self.assistant.outbox
+        d = box.get(draft_id)
+        if d is None or d.status != "waiting":
+            return
+        kind = "Email" if d.channel == "email" else "iMessage"
+        AppKit.NSApp.activateIgnoringOtherApps_(True)       # bring the dialog to the front
+        text = f"To: {d.recipient}\n" + (f"Subject: {d.subject}\n" if d.subject else "") + f"\n{d.body}"
+        choice = rumps.alert(title=f"{kind} written by KAEL — not sent yet", message=text,
+                             ok="Send", cancel="Not now", other="Discard")
+        if choice == 1:                                     # the Send button
+            try:
+                result = box.send(d.id, SendPress(d.id))
+            except Exception as e:
+                result = f"Not sent: {e}"
+            self._log(f"📤 Outbox draft {d.id}: {result}")
+            rumps.notification("KAEL Outbox", "", result)
+        elif choice == -1:                                  # Discard
+            box.discard(d.id)
+            self._log(f"🗑  Outbox draft {d.id} discarded")
+        self._outbox_ids = ()                               # rebuild the menu
+        self._refresh_outbox()
 
     # --------------------------------------------------------------- actions
     def talk(self, _):

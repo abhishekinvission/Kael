@@ -11,7 +11,8 @@ import numpy as np
 
 import mlx.core as mx
 import mlx_whisper
-from mlx_whisper.audio import N_FRAMES, N_SAMPLES, log_mel_spectrogram, pad_or_trim
+from mlx_whisper.audio import N_FRAMES, N_SAMPLES, SAMPLE_RATE, log_mel_spectrogram, pad_or_trim
+from mlx_whisper.decoding import DecodingOptions, decode
 from mlx_whisper.transcribe import ModelHolder
 
 
@@ -110,8 +111,36 @@ class STT:
             return self._transcribe(audio)
 
     def _transcribe(self, audio: np.ndarray) -> Transcript:
-        t = time.perf_counter()
         audio = audio.astype(np.float32)
+        if len(audio) <= 29 * SAMPLE_RATE:
+            return self._transcribe_one_window(audio)
+        return self._transcribe_long(audio)
+
+    def _transcribe_one_window(self, audio: np.ndarray) -> Transcript:
+        """Spoken questions fit in one 30 s window. The audio is encoded ONCE and used both to pick the
+        language and to decode; mlx_whisper.transcribe() would run the encoder again (0.6 s on an M3 Pro)."""
+        t = time.perf_counter()
+        model = ModelHolder.get_model(self.model, mx.float16)
+        mel = log_mel_spectrogram(audio, n_mels=model.dims.n_mels, padding=N_SAMPLES)
+        mel = pad_or_trim(mel, N_FRAMES, axis=-2).astype(mx.float16)
+        feats = model.encoder(mel[None])
+        language = self.language
+        if language is None:
+            _, probs = model.detect_language(feats)
+            probs = probs[0] if isinstance(probs, list) else probs
+            pool = {k: v for k, v in probs.items() if k in self.allowed} or probs
+            language = max(pool, key=pool.get)
+        r = decode(model, feats, DecodingOptions(language=language, task="transcribe", temperature=0.0,
+                                                 prompt=_NAME_HINT.get(language, _NAME_HINT["en"]),
+                                                 without_timestamps=True, fp16=True))
+        r = r[0] if isinstance(r, list) else r
+        text = r.text
+        if r.avg_logprob < -1.0 or not text.strip() or _is_hallucination(text):   # see _transcribe_long
+            text = ""
+        return Transcript(text=fix_name(text).strip(), language=language, seconds=time.perf_counter() - t)
+
+    def _transcribe_long(self, audio: np.ndarray) -> Transcript:
+        t = time.perf_counter()
         language = self.language
         if language is None and self.allowed:
             language, _ = self.detect_language(audio)

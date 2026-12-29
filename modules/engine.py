@@ -20,6 +20,7 @@ from modules import claude_bridge
 from modules.router import Router
 from modules.stt import STT
 from modules.tts import TTS, split_sentences
+from modules.ui_guard import Blocked
 from modules.wakeword import WakeWord
 
 STATES = ("starting", "idle", "listening", "thinking", "speaking", "error")
@@ -64,6 +65,12 @@ class Assistant:
         """Load everything. Slow (a few seconds): call from a background thread in the UI."""
         cfg = self.cfg
         try:
+            from modules import paths as _p
+            build = (_p.project_root() / "BUILD_COMMIT")
+            self.log(f"KAEL build {build.read_text().strip() if build.exists() else 'dev (not packaged)'}")
+        except Exception:
+            pass
+        try:
             self.mic_name = check_microphone()
             self.log(f"Microphone: {self.mic_name}")
             self.recorder = Recorder(cfg)
@@ -76,11 +83,13 @@ class Assistant:
         self.memory = Memory() if (cfg.get("memory") or {}).get("enabled", True) else None
         self.llm = LocalLLM(cfg)
         if self.memory:
-            self.memory.enable_learning(self.llm, cfg, busy=lambda: self.state in ("thinking", "speaking", "starting"),
+            self.memory.enable_learning(self.llm, cfg, busy=lambda: self.state in ("listening", "thinking", "speaking", "starting"),
                                         log=self.log)
         self.router = Router(cfg, self.llm)
         self.gate = mac.Gatekeeper(cfg)
         self.news = News(cfg)
+        from modules.outbox import Outbox
+        self.outbox = Outbox()
         try:
             self.llm.check()
             self.llm.warm()
@@ -338,7 +347,9 @@ class Assistant:
             return False
         self.state = "thinking"
         self.message = "Thinking…"
+        self.timings = {"t_end": t_end}
         tr = self.stt.transcribe(rec.audio)
+        self.timings["stt"] = tr.seconds
         text = self._strip.sub("", tr.text).strip() if (self._strip and tr.text) else tr.text
         if not text:
             self.message = "I couldn't make that out."
@@ -356,11 +367,15 @@ class Assistant:
                 return self._memory_command(cmd)
         if self.news and self.news.enabled and is_news_request(text):
             return self._answer_news(text, tr.language, t_end)
+        t0 = time.perf_counter()
         r = self.router.route(text, tr.language)
+        self.timings["route"] = time.perf_counter() - t0
         self.last_route = "Local (Qwen)" if r.route == "local_answer" else (r.provider or r.route)
         self.log(f"🧭 {r.route}{' → ' + r.provider if r.provider else ''}  ({r.reason})")
         if r.route == "pc_action":
+            t0 = time.perf_counter()
             done = self._do_action(text, tr.language)
+            self.timings["action_check"] = time.perf_counter() - t0
             if done is not None:
                 return done
         return self._answer_locally(text, tr.language, t_end)
@@ -383,6 +398,14 @@ class Assistant:
                 "मैं फाइलें या डेटा डिलीट नहीं कर सकता, यह मेरा सेफ्टी नियम है। "
                 "चाहो तो मैं फोल्डर खोल देता हूँ, तुम खुद कर लेना।")
             return True
+        from modules.ui_guard import refuses_request
+        if refuses_request(text):
+            self._record(text, None, "refused_hard_block")
+            self.last_answer = "I never press submit, pay, post, delete or sign out for you."
+            say("I never press submit, pay, post, delete or sign out for you, even if you ask. "
+                "That one is always yours to press.",
+                "सबमिट, पेमेंट, पोस्ट, डिलीट या साइन आउट मैं कभी नहीं दबाता, चाहे तुम कहो। यह बटन हमेशा तुम खुद दबाना।")
+            return True
         if not self.gate.enabled:
             self._record(text, None, "actions_off")
             say("I need your permission for that. Turn on Allow Mac actions in the KAEL menu.",
@@ -392,6 +415,10 @@ class Assistant:
         if plan is None:
             self._record(text, None, "not_an_action")
             return None
+        if plan.action == "find_anything":
+            from modules.unified_search import wants_web
+            if wants_web(text):
+                plan.args["web"] = "yes"         # the web is searched only when you ask for it
         what = mac.describe(plan)
         perm = self.gate.permission(plan)
         self.log(f"🛠  {plan.action} {plan.args} → permission: {perm}")
@@ -416,6 +443,8 @@ class Assistant:
                 self.gate.remember(plan)
         if plan.action in ("ask_claude", "research"):
             return self._start_claude_task(text, plan, lang)
+        if plan.action == "draft_message":
+            return self._draft_message(text, plan, lang)
         try:
             result = mac.execute(plan)
             self._record(text, plan, "done" if perm == "allow" else "confirmed_done", result)
@@ -423,10 +452,31 @@ class Assistant:
             self.last_answer = result
             self.state, self.message = "speaking", "Speaking…"
             say(result, "हो गया।")
+        except Blocked as e:                             # hard block (ui_guard.py): never press it
+            self._record(text, plan, "refused_hard_block", str(e))
+            say(str(e), "यह बटन मैं कभी नहीं दबाता, तुम खुद दबाना।")
         except Exception as e:
             self._record(text, plan, "failed", str(e))
             self.log(f"⚠️  action failed: {e}")
             say(str(e), "माफ़ कीजिए, यह नहीं हो पाया।")
+        return True
+
+    # ---------------------------------------------------------------- Outbox
+    def _draft_message(self, request: str, plan, lang: str) -> bool:
+        """Write the email/message and put it in the Outbox. KAEL never sends it: you press Send there."""
+        from modules import outbox
+        self.state, self.message = "thinking", "Writing your draft…"
+        g = plan.args
+        subject, body = outbox.write_draft(self.llm, g["channel"], g["to"], g["text"])
+        d = self.outbox.add(g["channel"], g["to"], body, subject, request=request)
+        self._record(request, plan, "drafted_to_outbox", f"draft {d.id}")
+        self.log(f"📤 draft {d.id} for {d.recipient} is waiting in the Outbox (not sent)")
+        self.last_answer = f"Draft for {d.recipient} is in your Outbox."
+        self.state, self.message = "speaking", "Speaking…"
+        self.tts.speak(f"I wrote it to {d.recipient} and put it in your Outbox. Nothing is sent until you open "
+                       "the KAEL menu, check it, and press Send." if lang != "hi" else
+                       f"मैंने {d.recipient} के लिए लिख दिया है, यह आउटबॉक्स में है। जब तक तुम खुद Send नहीं दबाओगे, "
+                       "कुछ नहीं जाएगा।", "hi" if lang == "hi" else "en")
         return True
 
     # ---------------------------------------------------------------- background Claude tasks
@@ -531,11 +581,19 @@ class Assistant:
     def _answer_locally(self, text: str, lang: str, t_end: float, extra_context: str = "", max_tokens: int | None = None):
         first = {"t": None}
         shown: list[str] = []
+        tm = getattr(self, "timings", None) or {"t_end": t_end}
+        self.timings = tm
 
         def tokens():
-            ctx = self.memory.context_for(text) if self.memory else ""
-            ctx = "\n\n".join(c for c in (ctx, extra_context) if c)
-            for tok in self.llm.stream_answer(text, lang, ctx, max_tokens):
+            t0 = time.perf_counter()
+            stable = self.memory.stable_context(text) if self.memory else ""
+            ctx = self.memory.recall_context(text) if self.memory else ""
+            ctx = "\n".join(c for c in (ctx, extra_context) if c)
+            tm["memory_ctx"] = time.perf_counter() - t0
+            t0 = time.perf_counter()
+            for tok in self.llm.stream_answer(text, lang, ctx, max_tokens, stable_context=stable):
+                if "llm_first_token" not in tm and tok.strip():
+                    tm["llm_first_token"] = time.perf_counter() - t0
                 shown.append(tok)
                 self.last_answer = masculine("".join(shown).strip())
                 yield tok
@@ -545,19 +603,38 @@ class Assistant:
                 s = masculine(s)
                 if first["t"] is None:
                     first["t"] = time.perf_counter() - t_end
+                    tm["first_phrase_text"] = time.perf_counter() - t_end
                     self.state = "speaking"
                     self.message = "Speaking…"
                 yield s
 
+        t_llm = time.perf_counter()
         finished = self.tts.speak_stream(sentences(), lang)
         answer = masculine("".join(shown).strip())
+        tm["llm_stats"] = dict(self.llm.last_stats)
+        if self.tts.first_audio_at:
+            tm["first_audio"] = self.tts.first_audio_at - t_end
+            tm["tts_first"] = self.tts.first_synth_s
+        tm["spoken_total"] = time.perf_counter() - t_end
+        self.log("   ⏱  " + format_timings(tm))
         self.log(f"🤖 {answer}")
         if self.memory:
             self.memory.add_turn(text, answer, lang)
         if first["t"] is not None:
-            self.log(f"   ⏱  answer ready {first['t']:.2f}s after you stopped talking"
+            self.log(f"   ⏱  answer ready {tm.get('first_audio', first['t']):.2f}s after you stopped talking"
                      f"{'' if finished else '  (interrupted)'}")
         return finished
+
+
+def format_timings(tm: dict) -> str:
+    """One log line with where the time went (seconds after you stopped talking)."""
+    st = tm.get("llm_stats") or {}
+    parts = [f"{k} {tm[k]:.2f}" for k in ("stt", "route", "action_check", "memory_ctx", "llm_first_token", "first_phrase_text",
+                                          "tts_first", "first_audio") if isinstance(tm.get(k), (int, float))]
+    if st:
+        parts.append(f"prompt {st.get('prompt_tokens', 0)} tok in {st.get('prompt_s', 0):.2f}, "
+                     f"load {st.get('load_s', 0):.2f}, {st.get('gen_tokens', 0)} tok at {st.get('tok_s', 0):.0f}/s")
+    return " | ".join(parts)
 
 
 DEFAULT_END_PHRASES = [

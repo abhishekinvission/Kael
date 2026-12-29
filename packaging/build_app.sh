@@ -19,6 +19,8 @@ cp -R "$ROOT/voices" "$PKG/voices"                                    # Piper vo
 mkdir -p "$PKG/models" && cp -R "$ROOT/models/openwakeword" "$PKG/models/openwakeword"
 cp -R "$ROOT/models/silero" "$PKG/models/silero"                      # Silero VAD (MIT)
 find "$PKG" -name "__pycache__" -prune -exec rm -rf {} +
+# Which commit this build came from (shown in the log at start-up; "-dirty" if there were uncommitted changes)
+echo "$(git -C "$ROOT" rev-parse --short HEAD)$(git -C "$ROOT" diff --quiet HEAD -- modules main.py config.yaml assets || echo -dirty)" > "$PKG/BUILD_COMMIT"
 cp "$ROOT/packaging/icons/kael.icns" "$STAGE/icons/kael.icns"
 cat > "$PKG/__init__.py" <<'EOF'
 EOF

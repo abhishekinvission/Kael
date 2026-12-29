@@ -27,10 +27,22 @@ _PROVIDER_RX = [
 _ACTION_RX = re.compile(
     r"^\W*(please\s+|hey\s+|can you\s+|could you\s+)?(open|launch|start|search for|search|google|look up|"
     r"set (the )?volume|turn (the )?volume|volume|mute|unmute|read (my |the )?clipboard|create (a )?(note|reminder)|"
-    r"remind me|make a note|take a note|lock (the |my )?screen|go to)\b"
-    r"|\b(kholo|khol do|khol|chalao|chala do|band karo|awaaz|volume)\b|खोलो|खोल दो|चलाओ|आवाज़?|याद दिला|"
+    r"remind me|make a note|take a note|lock (the |my )?screen|go to|email|e-mail|mail|message|text|draft|"
+    r"write (an? )?(email|mail|message)|send (an? )?(email|mail|message|text))\b"
+    r"|\b(find|where is|where's)\b.*\b(my|mere|meri)\b|\b(search|check) (in )?my (mail|email|emails|calendar|files)\b"
+    r"|\b(dhundo|dhoondo|dhoondh|dhundh)\b|ढूंढो|ढूँढो|ढूंढ|ढूँढ"
+    r"|\b(kholo|khol do|khol|chalao|chala do|band karo|awaaz|volume)\b|खोलो|खोल दो|चलाओ|आवाज़?|याद दिला|मैसेज|ईमेल|मेल\s*(भेज|लिख)|"
     r"\b(open|ask|use|tell) claude\b|क्लॉड",
     re.I)
+
+
+# Words that might mean "do something on the Mac" but that the rules above didn't place. Only then is the
+# local model asked to classify (a model call costs ~0.5-1 s); everything else goes straight to an answer.
+_MAYBE_ACTION_RX = re.compile(
+    r"\b(open|launch|start|close|quit|play|pause|search|find|google|volume|mute|remind|reminder|note|lock|"
+    r"screenshot|folder|app|website|safari|chrome|youtube|spotify|whatsapp|mail|email|calendar|settings|"
+    r"khol\w*|chala\w*|band|dhoondh\w*|dhundh\w*|bajao|laga\w*|bhej\w*|kar do|kardo)\b|"
+    r"खोल|चला|बंद|ढूंढ|ढूँढ|बजा|लगा|भेज|कर दो|सेट|ऐप|वेबसाइट|फोल्डर|याद", re.I)
 
 
 # Questions that only the internet can answer (handled as a "research" task when allowed).
@@ -59,15 +71,17 @@ class Router:
 
     def route(self, text: str, lang: str) -> Route:
         r = self._rules(text, lang)
-        if r is None and self.llm and (self.available_providers or self.actions_enabled):
+        if r is None and self.llm and (self.available_providers or
+                                       (self.actions_enabled and _MAYBE_ACTION_RX.search(text))):
             r = self._classify_with_llm(text, lang)
         r = r or Route("local_answer", reason="simple question")
         return self._make_available(r)
 
     def _rules(self, text: str, lang: str) -> Route | None:
         from modules.actions import refuses
-        if refuses(text):
-            return Route("pc_action", reason="destructive request: refused by the action layer")
+        from modules.ui_guard import refuses_request
+        if refuses(text) or refuses_request(text):
+            return Route("pc_action", reason="never-do request: refused by the action layer")
         if _ACTION_RX.search(text):
             return Route("pc_action", reason="sounds like a Mac action")
         if _ONLINE_RX.search(text):
@@ -97,7 +111,10 @@ class Router:
         try:
             out = self.llm.client.generate(model=self.llm.model, prompt=prompt, format=schema, think=False,
                                            keep_alive=self.llm.keep_alive,
-                                           options={"temperature": 0, "num_predict": 40})
+                                           # same num_ctx as answers: a different one makes Ollama reload
+                                           # the whole model (measured 3-9 s, twice per question)
+                                           options={"temperature": 0, "num_predict": 40,
+                                                    "num_ctx": self.llm.options["num_ctx"]})
             return parse_route_json(out.response, self.default_provider)
         except Exception:
             return None

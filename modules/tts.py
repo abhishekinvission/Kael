@@ -89,6 +89,8 @@ class TTS:
         self._stop = threading.Event()
         self._say_proc: subprocess.Popen | None = None
         self.speaking = threading.Event()
+        self.first_audio_at = None
+        self.first_synth_s = None
         # Load the English voice now so the first answer isn't delayed.
         try:
             if self.voice_for("en") and self.voice_for("en")[0] == "kokoro":
@@ -156,6 +158,8 @@ class TTS:
         """Speak sentences as they arrive. Returns False if interrupted."""
         self._stop.clear()
         self.speaking.set()
+        self.first_audio_at = None        # perf_counter() when the first sound started (for timing logs)
+        self.first_synth_s = None         # seconds spent synthesising the first piece
         q: queue.Queue = queue.Queue(maxsize=3)
 
         def produce():
@@ -167,7 +171,11 @@ class TTS:
                     s = clean_for_speech(s)
                     if not s:
                         continue
-                    q.put(self._synth(s, script_language(s, lang)))
+                    t0 = time.perf_counter()
+                    item = self._synth(s, script_language(s, lang))
+                    if self._first_piece:
+                        self.first_synth_s = time.perf_counter() - t0
+                    q.put(item)
                     self._first_piece = False
             except Exception as e:
                 q.put(e)
@@ -184,6 +192,8 @@ class TTS:
                     raise item
                 if self._stop.is_set():
                     continue  # drain the producer
+                if self.first_audio_at is None:
+                    self.first_audio_at = time.perf_counter()
                 self._play(item)
         finally:
             self.speaking.clear()
