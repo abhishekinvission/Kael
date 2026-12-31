@@ -1,6 +1,7 @@
 """One place for every file path, so the code works from Terminal and inside a packaged .app.
 
 - From Terminal (dev): user data lives in the project folder.
+- Packaged Windows builds: user data lives under LocalAppData/KAEL/.
 - Packaged .app: user data (your settings, memory, logs) lives in ~/Library/Application Support/KAEL/.
   Defaults always come from the config.yaml inside the app, so an update's new defaults take effect;
   only your own changes (settings.yaml) are kept between versions.
@@ -35,7 +36,11 @@ def project_root() -> Path:
 
 
 def user_data_dir() -> Path:
-    if is_packaged():
+    if is_packaged() and sys.platform == "win32":
+        local = os.environ.get("LOCALAPPDATA")
+        base = Path(local) if local and Path(local).is_absolute() else Path.home() / "AppData" / "Local"
+        d = base / APP_NAME
+    elif is_packaged():
         d = Path.home() / "Library" / "Application Support" / APP_NAME
         d.mkdir(parents=True, exist_ok=True)
         _migrate_old_data(d)
